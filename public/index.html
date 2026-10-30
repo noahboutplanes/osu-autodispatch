@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"></head><body>
-<title>OSU AutoDispatch 2.1</title>
+<title>OSU AutoDispatch 2.2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,6 +86,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .row4 input { padding: 0 8px; font-family: var(--mono); }
 .row4 .lbl { font-size: 11px; letter-spacing: .06em; }
 @media (max-width: 380px) { .row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.row3 input { padding: 0 8px; font-family: var(--mono); }
+.row3 .lbl { font-size: 11px; letter-spacing: .06em; }
+.hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--raised); height: 44px; }
 .seg button { border: 0; background: transparent; font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: .02em; cursor: pointer; color: var(--muted); padding: 0 6px; }
 .seg button + button { border-left: 1px solid var(--line); }
@@ -256,7 +260,7 @@ body.mode-local .xc-only { display: none !important; }
     </div>
     <div class="field">
       <span class="lbl">Fuel (usable gal)</span>
-      <div class="seg" data-seg="fuel"><button type="button" data-v="full" id="fuelFull">Full 53</button><button type="button" data-v="tabs" id="fuelTabs">Tabs 35</button><button type="button" data-v="other">Other</button></div>
+      <div class="seg" data-seg="fuel"><button type="button" data-v="full" id="fuelFull">Full 53</button><button type="button" data-v="other">Other</button></div>
       <div class="field" id="fuelGalWrap" hidden><label class="lbl" for="fuelGal">Gallons on board</label><input id="fuelGal" type="number" inputmode="decimal" min="0" max="53"></div>
     </div>
     <div class="field" id="powerWrap">
@@ -268,6 +272,15 @@ body.mode-local .xc-only { display: none !important; }
       </div>
       <div class="slider"><input type="range" id="pct" min="50" max="75" step="1" aria-label="Cruise power percent"><output id="pctOut" for="pct">65%</output></div>
       <div class="hint" id="pctHint"></div>
+    </div>
+    <div class="field" id="auditWrap">
+      <span class="lbl">PIC inspection audit</span>
+      <div class="row3">
+        <div class="field"><label class="lbl" for="auTach">Current tach</label><input id="auTach" type="number" inputmode="decimal" step="0.1" min="0" placeholder="1162.7"></div>
+        <div class="field"><label class="lbl" for="auHrs">Hours to next</label><input id="auHrs" type="number" inputmode="decimal" step="0.1" placeholder="35.7"></div>
+        <div class="field"><label class="lbl" for="auDays">Days to next</label><input id="auDays" type="number" inputmode="numeric" step="1" placeholder="243"></div>
+      </div>
+      <div class="hint" id="auHint">From the aircraft’s maintenance page: Engine 1 Tach and Next Maintenance Due.</div>
     </div>
     <div class="field" id="alternateWrap" hidden><label class="lbl" for="alternate">Alternate (if needed)</label><input id="alternate" type="text" autocapitalize="characters" placeholder="KCMH"></div>
     <details class="more">
@@ -308,7 +321,7 @@ body.mode-local .xc-only { display: none !important; }
         </div>
       </div>
       <p class="fine" id="pdfNote" hidden>Saving files isn’t available in this view. </p>
-      <p class="fine" style="margin-top:8px"><span id="pageCount"></span> · blue is filled in for you; signatures, initials, NOTAMs and tach times stay yours.</p>
+      <p class="fine" style="margin-top:8px"><span id="pageCount"></span> · blue is filled in for you; signatures, initials and NOTAMs stay yours.</p>
       <div class="sheetwrap" id="sheetWrap"><div id="sheet" class="sheet-stack"></div></div>
     </div>
     <div class="panel needs-plan xc-only">
@@ -1589,6 +1602,14 @@ if (typeof module !== 'undefined') module.exports = AD;
     [V.s0, V.s1, V.r, V.x, V.y, V.g, V.ref, V.fe, Math.floor(AD.vaAt(M, W.to.w)) + ' @' + comma(W.to.w), V.no, V.ne].forEach(function (v, i) { T(c1, vx[i][0], 490.3, vx[i][1], 505.1, v, { s: 8.5 }); });
     T(c1, 521.2, 549.4, 592, 561.5, new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', day: 'numeric', year: '2-digit' }).format(P.etd), { s: 8 });
     T(c1, 521.2, 597.1, 592, 610.1, f1(P.expectedHrs) + ' hr', { s: 8 });
+    // PIC inspection audit (only the rows the pilot entered data for)
+    var AU = P.audit;
+    if (AU) {
+      if (AU.calDate) T(c1, 521.2, 538.1, 592, 549.4, new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: '2-digit' }).format(AU.calDate), { s: 8 });
+      if (AU.nextTach != null) T(c1, 521.2, 561.4, 592, 573.4, f1(AU.nextTach), { s: 8 });
+      if (AU.tach != null) T(c1, 521.2, 573.4, 592, 585.4, f1(AU.tach), { s: 8 });
+      if (AU.hrs != null) T(c1, 521.2, 585.4, 592, 597.1, f1(AU.hrs) + ' hr', { s: 8, b: AU.short });
+    }
     pages.push({ tpl: 'card1', items: c1 });
     if (P.local) return pages;
 
@@ -2033,8 +2054,8 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     seg('dual', S.dual ? 'dual' : 'solo'); seg('rules', S.rules); seg('fuel', S.fuel);
     $('#autoCP').checked = S.autoCP !== false;
     var M = AD.MODELS[(AD.FLEET.filter(function (f) { return f.tail === S.tail; })[0] || {}).model || 'S'];
-    $('#fuelFull').textContent = 'Full ' + M.usable; $('#fuelTabs').textContent = M.tabs ? 'Tabs ' + M.tabs : 'Tabs n/a'; $('#fuelTabs').disabled = !M.tabs;
-    if (!M.tabs && S.fuel === 'tabs') { S.fuel = 'full'; seg('fuel', 'full'); }
+    $('#fuelFull').textContent = 'Full ' + M.usable;
+    if (S.fuel === 'tabs') { S.fuel = 'full'; seg('fuel', 'full'); }
     $('#fuelGalWrap').hidden = S.fuel !== 'other';
     $('#alternateWrap').hidden = S.rules !== 'IFR';
   }
@@ -2059,6 +2080,10 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
         changed(k === 'student' || k === 'instructor');
       });
     });
+    [['auTach', 'tach'], ['auHrs', 'hrs'], ['auDays', 'days']].forEach(function (p) {
+      $('#' + p[0]).addEventListener('input', function () { AUD[p[1]] = num($('#' + p[0]).value); clearTimeout(tmr); tmr = setTimeout(recompute, 150); });
+    });
+    $('#tail').addEventListener('change', function () { AUD = { tach: null, hrs: null, days: null }; ['auTach', 'auHrs', 'auDays'].forEach(function (k) { $('#' + k).value = ''; }); recompute(); });
     $('#route').addEventListener('blur', function () { $('#route').value = S.route; });
     $('#autoCP').addEventListener('change', function () { S.autoCP = $('#autoCP').checked; changed(); });
     $$('.power button').forEach(function (b) { b.addEventListener('click', function () { S.pct = +b.dataset.p; renderPower(PLAN); changed(); }); });
@@ -2092,8 +2117,39 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     $('#localHrsWrap').hidden = !(P && P.local);
     if (P.errors && P.errors.length) { $('#results').dataset.state = 'error'; renderErrors(P.errors); return; }
     $('#results').dataset.state = 'ok';
+    audit(P);
     try { PAGES = AD.fillForms(P, WX); } catch (e) { console.error(e); PAGES = []; }
     renderSummary(P); renderLegs(P); renderTabs(); renderSheet(); wxStatus();
+  }
+  // PIC inspection audit: tach and the two "Next Maintenance Due" countdowns, kept for this session only
+  // (they change every flight, so they are not saved on the device).
+  var AUD = { tach: null, hrs: null, days: null };
+  function num(v) { return v === '' || v == null || isNaN(+v) ? null : +v; }
+  function audit(P) {
+    var a = { tach: AUD.tach, hrs: AUD.hrs, days: AUD.days, short: false, calDate: null, nextTach: null };
+    var hint = $('#auHint');
+    if (a.tach != null && a.hrs != null) a.nextTach = a.tach + a.hrs;
+    if (a.days != null) { var t = nyParts(new Date()); a.calDate = new Date(Date.UTC(+t.year, +t.month - 1, +t.day + Math.round(a.days))); }
+    P.audit = a;
+    if (a.tach == null && a.hrs == null && a.days == null) {
+      hint.className = 'hint'; hint.textContent = 'From the aircraft’s maintenance page: Engine 1 Tach and Next Maintenance Due.';
+      P.flags.push({ sev: 'info', text: 'PIC inspection audit not entered (tach and next maintenance due).', key: 'audit' });
+      return;
+    }
+    var bad = [], exp = P.expectedHrs || 0;
+    if (a.hrs != null && a.hrs < exp) { a.short = true; bad.push('only ' + f1(a.hrs) + ' tach hr to the next inspection, flight is ' + f1(exp) + ' hr'); }
+    if (a.calDate) {
+      var e = nyParts(fromNyInput(S.etd) || new Date()), etdDay = Date.UTC(+e.year, +e.month - 1, +e.day);
+      if (a.calDate.getTime() < etdDay) bad.push('calendar inspection lapses before the flight date');
+    }
+    bad.forEach(function (t) { P.flags.push({ sev: 'stop', text: 'Inspection: ' + t + '.', key: 'audit' }); });
+    var parts = [];
+    if (a.nextTach != null) parts.push('next tach ' + f1(a.nextTach));
+    if (a.hrs != null) parts.push(f1(a.hrs) + ' hr left vs ' + f1(exp) + ' hr flight');
+    if (a.calDate) parts.push('next cal ' + new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: '2-digit' }).format(a.calDate));
+    var missing = (a.tach == null ? 1 : 0) + (a.hrs == null ? 1 : 0) + (a.days == null ? 1 : 0);
+    hint.className = 'hint ' + (bad.length ? 'bad' : (missing ? 'warn' : 'ok'));
+    hint.textContent = (bad.length ? 'Not airworthy for this flight: ' : (missing ? 'Incomplete: ' : 'OK: ')) + parts.join(' · ');
   }
   function routeSummary(P) {
     var el = $('#routeInfo');
