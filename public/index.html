@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"></head><body>
-<title>OSU AutoDispatch</title>
+<title>OSU AutoDispatch 2.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,6 +182,28 @@ th.n { color: var(--muted); font-family: var(--display); }
 .about { font-size: 12.5px; color: var(--muted); margin-top: 26px; }
 .about p { margin: 0 0 6px; max-width: 95ch; }
 #results[data-state="error"] .needs-plan { display: none; }
+
+/* Mode picker (start screen) and the quiet header switch */
+.modeswitch { display: inline-flex; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; overflow: hidden; height: 28px; }
+.modeswitch button { border: 0; background: transparent; color: rgba(255,255,255,.78); font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 0 10px; cursor: pointer; }
+.modeswitch button[aria-pressed="true"] { background: rgba(255,255,255,.18); color: #fff; }
+.modeswitch button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.picker { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); display: grid; place-items: center; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.picker-box { width: 100%; max-width: 640px; display: grid; gap: 16px; }
+.picker-box header { display: grid; gap: 2px; }
+.picker-box h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.picker-box header p { margin: 0; color: var(--muted); }
+.picker-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .picker-opts { grid-template-columns: minmax(0, 1fr); } }
+.picker-opts button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 18px 18px 20px; cursor: pointer; display: grid; gap: 6px; box-shadow: var(--shadow); border-top: 4px solid var(--osu-gray); min-width: 0; }
+.picker-opts button:hover { border-top-color: var(--scarlet); }
+.picker-opts button.last { border-top-color: var(--scarlet); }
+.picker-opts b { font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: .02em; }
+.picker-opts .eg { font-family: var(--mono); font-size: 13px; color: var(--scarlet); }
+.picker-opts span:last-child { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.picker-box .fine { text-align: center; }
+body.mode-local .xc-only { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .go, .btn, #tabs button, .seg button { transition: background-color .15s, color .15s; } }
 </style>
 
@@ -189,16 +211,27 @@ th.n { color: var(--muted); font-family: var(--display); }
   <div class="gut">
     <div class="brand"><h1>OSU <span>AutoDispatch</span></h1><p>C172 data card, OSU nav log and Jepp nav log, filled from live weather</p></div>
     <div class="band-tools">
+      <div class="modeswitch" role="group" aria-label="Flight type"><button type="button" data-mode="local">Local</button><button type="button" data-mode="xc">XC</button></div>
       <span class="pill" id="wxStatus">No weather yet</span>
       <button class="iconbtn" id="theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     </div>
   </div>
 </header>
 
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="picker-box">
+    <header><h2 id="pickerTitle">What are you flying?</h2><p>You can switch any time from the Local / XC toggle at the top.</p></header>
+    <div class="picker-opts">
+      <button type="button" data-pick="local"><b>Local</b><span class="eg">KOSU · practice area</span><span>Data card only. Pick the airport, aircraft and weights; no route or legs.</span></button>
+      <button type="button" data-pick="xc"><b>Cross-country</b><span class="eg">KOSU KZZV KOSU</span><span>Full dispatch: route, legs, OSU nav log, Jepp nav log and weather brief.</span></button>
+    </div>
+  </div>
+</div>
+
 <main class="app gut">
   <section class="panel inputs" aria-label="Flight inputs">
     <div class="field">
-      <label class="lbl" for="route">Route</label>
+      <label class="lbl" for="route" id="routeLbl">Route</label>
       <input id="route" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOSU KZZV KOSU">
       <div class="hint" id="routeInfo"></div>
     </div>
@@ -244,16 +277,16 @@ th.n { color: var(--muted); font-family: var(--display); }
           <div class="field"><label class="lbl" for="student">Student</label><input id="student" type="text" autocomplete="name"></div>
           <div class="field"><label class="lbl" for="instructor">Instructor</label><input id="instructor" type="text"></div>
         </div>
-        <label class="check"><input type="checkbox" id="autoCP"> Add airports along the course as visual checkpoints</label>
+        <label class="check xc-only"><input type="checkbox" id="autoCP"> Add airports along the course as visual checkpoints</label>
       </div>
     </details>
     <button class="go" id="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 16l20-5-20-5 3 5-3 5z"/><path d="M5 11h7"/></svg><span id="goLabel">Dispatch</span></button>
-    <p class="fine">Pulls weather, then fills the data card, nav logs and briefing page. Names and weights are saved on this device.</p>
+    <p class="fine" id="goNote">Pulls weather, then fills the data card, nav logs and briefing page. Names and weights are saved on this device.</p>
   </section>
 
   <section class="results" id="results" aria-live="polite">
     <div class="verdict" id="verdict"><h2 id="verdictTitle">—</h2><p id="verdictSub"></p><ul id="flags"></ul></div>
-    <dl class="figs needs-plan" id="figs"></dl>
+    <dl class="figs needs-plan xc-only" id="figs"></dl>
     <div class="panel fallback" id="fallback" hidden>
       <h3>Paste weather to finish</h3>
       <p id="fallbackWhy"></p>
@@ -262,13 +295,13 @@ th.n { color: var(--muted); font-family: var(--display); }
       <label class="lbl" for="paste">Pasted weather</label>
       <textarea id="paste" spellcheck="false" placeholder="METAR KOSU 301553Z VRB04KT 10SM CLR 17/06 A3035&#10;TAF KCMH 301133Z 3012/3112 ..."></textarea>
     </div>
-    <div class="panel needs-plan" id="legsWrap">
+    <div class="panel needs-plan xc-only" id="legsWrap">
       <div class="sec-h"><h3>Legs</h3><span class="muted small">Altitude follows the hemispheric rule; change it per leg.</span></div>
       <div class="tablewrap" id="legs"></div>
     </div>
     <div class="panel needs-plan">
       <div class="forms-bar">
-        <div id="tabs" role="tablist" aria-label="Forms"></div>
+        <div id="tabs" class="xc-only" role="tablist" aria-label="Forms"></div>
         <div class="tools">
           <button class="btn" id="zoom" type="button" aria-pressed="false" title="Zoom forms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span>Zoom</span></button>
           <button class="btn primary" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span>Download PDF</span></button>
@@ -278,7 +311,7 @@ th.n { color: var(--muted); font-family: var(--display); }
       <p class="fine" style="margin-top:8px"><span id="pageCount"></span> · blue is filled in for you; signatures, initials, NOTAMs and tach times stay yours.</p>
       <div class="sheetwrap" id="sheetWrap"><div id="sheet" class="sheet-stack"></div></div>
     </div>
-    <div class="panel needs-plan">
+    <div class="panel needs-plan xc-only">
       <div class="sec-h"><h3>Weather</h3><button class="btn" id="refresh" type="button" hidden>Refresh</button></div>
       <div id="wxBody"></div>
     </div>
@@ -1975,12 +2008,12 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
   }
   function nextSlot() { var d = new Date(Date.now() + 60 * 60e3); d.setUTCMinutes(d.getUTCMinutes() < 30 ? 30 : 60, 0, 0); return d; }
   function defaults() {
-    return { route: 'KOSU KZZV KOSU', tail: 'N20SU', etd: toNyInput(nextSlot()), dual: true, course: '2102', rules: 'VFR', front: 340, rear: 0, bag1: 0, bag2: 0, fuel: 'full', fuelGal: 40, localHrs: 1.5, pct: 65, autoCP: true, student: '', instructor: '', alternate: '', altOv: {}, theme: 'light' };
+    return { route: 'KOSU KZZV KOSU', tail: 'N20SU', etd: toNyInput(nextSlot()), dual: true, course: '2102', rules: 'VFR', front: 340, rear: 0, bag1: 0, bag2: 0, fuel: 'full', fuelGal: 40, localHrs: 1.5, pct: 65, autoCP: true, student: '', instructor: '', alternate: '', altOv: {}, theme: 'light', mode: 'xc', xcRoute: 'KOSU KZZV KOSU', localApt: 'KOSU' };
   }
   function loadState() {
     var d = defaults(), s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
-    if (s) { Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; }); var e = fromNyInput(d.etd); if (!e || e < Date.now() - 30 * 60e3) d.etd = toNyInput(nextSlot()); }
+    if (s) { Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; }); if (s.xcRoute === undefined && s.route && /\s/.test(String(s.route).trim())) d.xcRoute = s.route; var e = fromNyInput(d.etd); if (!e || e < Date.now() - 30 * 60e3) d.etd = toNyInput(nextSlot()); }
     d.altOv = {}; return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
@@ -2020,7 +2053,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () {
         var v = el.value;
         if (el.type === 'number') v = v === '' ? 0 : +v;
-        if (k === 'route') { v = v.toUpperCase(); S.altOv = {}; }
+        if (k === 'route') { v = v.toUpperCase(); S.altOv = {}; if (S.mode === 'local') { v = v.trim().split(/\s+/)[0] || ''; S.localApt = v; } else S.xcRoute = v; }
         S[k] = v;
         if (k === 'tail') syncInputs();
         changed(k === 'student' || k === 'instructor');
@@ -2237,8 +2270,29 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     } finally { btn.disabled = false; }
   }
 
+  // ---------- flight type ----------
+  function setMode(m) {
+    S.mode = m === 'local' ? 'local' : 'xc';
+    S.route = S.mode === 'local' ? (S.localApt || 'KOSU') : (S.xcRoute || 'KOSU KZZV KOSU');
+    S.altOv = {};
+    document.body.classList.toggle('mode-local', S.mode === 'local');
+    $$('.modeswitch button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === S.mode ? 'true' : 'false'); });
+    $('#routeLbl').textContent = S.mode === 'local' ? 'Airport' : 'Route';
+    $('#route').placeholder = S.mode === 'local' ? 'KOSU' : 'KOSU KZZV KOSU';
+    $('#goNote').textContent = (S.mode === 'local' ? 'Pulls weather, then fills the local data card.' : 'Pulls weather, then fills the data card, nav logs and briefing page.') + ' Names and weights are saved on this device.';
+    if (S.mode === 'local') active = 'card1';
+    $('#route').value = S.route;
+    save(); recompute();
+  }
+  $$('.modeswitch button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+  $$('[data-pick]').forEach(function (b) {
+    if (b.dataset.pick === S.mode) b.classList.add('last');
+    b.addEventListener('click', function () { setMode(b.dataset.pick); $('#picker').hidden = true; });
+  });
+
   // ---------- boot ----------
-  applyTheme(); fillTails(); syncInputs(); bind(); recompute(); setGo();
+  applyTheme(); fillTails(); syncInputs(); bind(); setMode(S.mode); setGo();
+  setTimeout(function () { var b = document.querySelector('[data-pick="' + S.mode + '"]'); if (b) b.focus(); }, 0);
   if (!S.student) $('details.more').open = true;
   if (!AD.NETLIFY && window.claude && window.claude.use) {
     window.claude.use('downloads').then(function (d) { dl = d; if (!d) { $('#pdf').hidden = true; $('#pdfNote').hidden = false; } }).catch(function () { });
