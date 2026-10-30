@@ -1,0 +1,43 @@
+# AutoDispatch 0.2 — standalone Netlify build
+# Static site, no build step. All live data is pulled through same-origin
+# proxy rewrites below, so the browser never hits a CORS wall.
+
+[build]
+  publish = "."
+  command = ""
+
+# ---------- Weather: NOAA Aviation Weather Center data API ----------
+# /api/awc/metar?ids=KOSU&format=json  ->  https://aviationweather.gov/api/data/metar?ids=KOSU&format=json
+# Covers METAR, TAF (incl. bbox nearest-TAF search), FB winds aloft (windtemp),
+# navaid and stationinfo lookups. Query strings pass through.
+[[redirects]]
+  from = "/api/awc/*"
+  to = "https://aviationweather.gov/api/data/:splat"
+  status = 200
+  force = true
+
+# ---------- NOTAMs: FAA NOTAM Search ----------
+# POST /api/notams (form-encoded) -> https://notams.aim.faa.gov/notamSearch/search
+[[redirects]]
+  from = "/api/notams"
+  to = "https://notams.aim.faa.gov/notamSearch/search"
+  status = 200
+  force = true
+
+# ---------- Headers ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
