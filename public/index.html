@@ -86,6 +86,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .row4 input { padding: 0 8px; font-family: var(--mono); }
 .row4 .lbl { font-size: 11px; letter-spacing: .06em; }
 @media (max-width: 380px) { .row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rwyrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rwyrow label { display: grid; gap: 4px; min-width: 0; }
+.rwyrow .lbl { font-size: 11px; letter-spacing: .06em; }
+.rwyrow select { font-family: var(--mono); font-size: 15px; }
 .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .row3 input { padding: 0 8px; font-family: var(--mono); }
 .row3 .lbl { font-size: 11px; letter-spacing: .06em; }
@@ -239,6 +243,7 @@ body.mode-local .xc-only { display: none !important; }
       <input id="route" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOSU KZZV KOSU">
       <div class="hint" id="routeInfo"></div>
     </div>
+    <div class="field" id="rwyWrap" hidden><span class="lbl">Runway</span><div class="rwyrow" id="rwyPick"></div></div>
     <div class="row2">
       <div class="field"><label class="lbl" for="tail">Aircraft</label><select id="tail"></select></div>
       <div class="field"><label class="lbl" for="course">Course</label><select id="course"></select></div>
@@ -617,11 +622,17 @@ if (typeof module !== 'undefined') module.exports = AD;
     return { hw: wspd * Math.cos(a), xw: Math.abs(wspd * Math.sin(a)), side: Math.sin(a) >= 0 ? 'R' : 'L' };
   };
   // Pick the runway end with the most headwind (longest if calm). Wind true.
-  AD.bestRunway = function (ap, wdir, wspd, gust) {
-    var best = null;
+  // Runways auto-pick never chooses (still selectable by hand)
+  AD.RWY_AVOID = { KOSU: ['05', '23'] };
+  AD.runwayEnds = function (ap) {
+    var out = []; (ap.rw || []).forEach(function (r) { [r[0], r[1]].forEach(function (id) { if (id) out.push(id); }); }); return out;
+  };
+  AD.bestRunway = function (ap, wdir, wspd, gust, pick) {
+    var best = null, avoid = AD.RWY_AVOID[ap.id] || [];
     (ap.rw || []).forEach(function (r) {
       [[r[0], r[4]], [r[1], r[5]]].forEach(function (e) {
         if (e[1] == null || !e[0]) return;
+        if (pick ? e[0] !== pick : avoid.indexOf(e[0]) >= 0) return;
         var c = AD.rwyWind(e[1], wdir, wspd), cg = AD.rwyWind(e[1], wdir, gust || wspd);
         var score = (wspd ? c.hw * 100 : 0) + r[2] / 1000 - (r[3] ? 0 : 50);
         if (!best || score > best.score) best = { id: e[0], hdg: e[1], len: r[2], hard: !!r[3], hw: c.hw, xw: c.xw, xwG: cg.xw, side: c.side, score: score };
@@ -1392,7 +1403,9 @@ if (typeof module !== 'undefined') module.exports = AD;
       fieldList.forEach(function (F, fi) {
         var a = F.ap, w = F.wx;
         var wd = w ? w.wdir : null, ws = w ? (w.vrb ? 0 : w.wspd) : 0, gst = w ? w.gust : null;
-        var rw = AD.bestRunway(a, wd, ws, gst);
+        var pk = inp.rwOv && inp.rwOv[a.id], rw = AD.bestRunway(a, wd, ws, gst, pk);
+        if (pk && !rw) rw = AD.bestRunway(a, wd, ws, gst);
+        if (rw) rw.manual = !!(pk && rw.id === pk);
         var pa = (a.e || 0) + (29.92 - (w && w.altim ? w.altim : altim)) * 1000;
         var oat = w && w.temp != null ? w.temp : AD.isaTemp(a.e || 0);
         var hw = rw ? Math.round(rw.hw) : 0;
@@ -1417,7 +1430,7 @@ if (typeof module !== 'undefined') module.exports = AD;
         if (!f.wx || !f.rw) return;
         if (!inp.dual && f.xwG > xwLim + 0.4) flag('stop', f.ap.id + ' rwy ' + f.rw.id + ': ' + Math.round(f.xwG) + ' kt crosswind is over the ' + xwLim + ' kt solo limit for ' + inp.course, 'xw');
         else if (inp.dual && f.xwG > AD.DUAL_XW + 0.4) flag('warn', f.ap.id + ': ' + Math.round(f.xwG) + ' kt crosswind is above the 15 kt max demonstrated', 'xw');
-        if (f.rw.hw < -0.5) flag('warn', f.ap.id + ' rwy ' + f.rw.id + ': ' + Math.round(-f.rw.hw) + ' kt tailwind on the best runway', 'xw');
+        if (f.rw.hw < -0.5) flag('warn', f.ap.id + ' rwy ' + f.rw.id + ': ' + Math.round(-f.rw.hw) + ' kt tailwind' + (f.rw.manual ? ' (runway you picked)' : ''), 'xw');
         if (f.wx.gust) flag('warn', f.ap.id + ': gusts to ' + f.wx.gust + ' kt (' + f.wx.src + ')', 'gust');
       });
 
@@ -2029,7 +2042,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
   }
   function nextSlot() { var d = new Date(Date.now() + 60 * 60e3); d.setUTCMinutes(d.getUTCMinutes() < 30 ? 30 : 60, 0, 0); return d; }
   function defaults() {
-    return { route: 'KOSU KZZV KOSU', tail: 'N20SU', etd: toNyInput(nextSlot()), dual: true, course: '2102', rules: 'VFR', front: 340, rear: 0, bag1: 0, bag2: 0, fuel: 'full', fuelGal: 40, localHrs: 1.5, pct: 65, autoCP: true, student: '', instructor: '', alternate: '', altOv: {}, theme: 'light', mode: 'xc', xcRoute: 'KOSU KZZV KOSU', localApt: 'KOSU' };
+    return { route: 'KOSU KZZV KOSU', tail: 'N20SU', etd: toNyInput(nextSlot()), dual: true, course: '2102', rules: 'VFR', front: 340, rear: 0, bag1: 0, bag2: 0, fuel: 'full', fuelGal: 40, localHrs: 1.5, pct: 65, autoCP: true, student: '', instructor: '', alternate: '', altOv: {}, rwOv: {}, theme: 'light', mode: 'xc', xcRoute: 'KOSU KZZV KOSU', localApt: 'KOSU' };
   }
   function loadState() {
     var d = defaults(), s = null;
@@ -2107,7 +2120,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
   function input() {
     return { route: S.route, tail: S.tail, etd: fromNyInput(S.etd) || nextSlot(), dual: S.dual, course: S.course, rules: S.rules,
       front: S.front, rear: S.rear, bag1: S.bag1, bag2: S.bag2, fuel: S.fuel === 'other' ? S.fuelGal : S.fuel, pct: S.pct,
-      autoCP: S.autoCP, localHrs: S.localHrs, student: S.student, instructor: S.instructor, alternate: S.alternate, altOv: S.altOv };
+      autoCP: S.autoCP, localHrs: S.localHrs, student: S.student, instructor: S.instructor, alternate: S.alternate, altOv: S.altOv, rwOv: S.rwOv || {} };
   }
   function recompute() {
     var P;
@@ -2119,7 +2132,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     $('#results').dataset.state = 'ok';
     audit(P);
     try { PAGES = AD.fillForms(P, WX); } catch (e) { console.error(e); PAGES = []; }
-    renderSummary(P); renderLegs(P); renderTabs(); renderSheet(); wxStatus();
+    renderSummary(P); renderLegs(P); renderRunways(P); renderTabs(); renderSheet(); wxStatus();
   }
   // PIC inspection audit: tach and the two "Next Maintenance Due" countdowns, kept for this session only
   // (they change every flight, so they are not saved on the device).
@@ -2199,6 +2212,23 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
         return '<tr><td><b>' + L.from.id + '</b> › <b>' + L.to.id + '</b></td><td><select class="altSel" data-leg="' + i + '" aria-label="Cruise altitude, leg ' + (i + 1) + '">' + opts + '</select>' + (L.altLowered ? '<span class="tag">ceiling</span>' : (L.altShort ? '<span class="tag">short leg</span>' : '')) + '</td><td class="n">' + ('00' + Math.round(mc)).slice(-3) + '</td><td class="n">' + f1(L.len) + '</td><td class="n">' + AD.hhmm(L.ete) + '</td><td class="n">' + f1(L.burn) + '</td><td class="n">' + (cr.w ? AD.windStr({ wdir: cr.w.dir, wspd: cr.w.spd }) : '—') + '</td></tr>';
       }).join('') + '</tbody></table>';
     $$('.altSel').forEach(function (s) { s.addEventListener('change', function () { S.altOv[+s.dataset.leg] = +s.value; recompute(); }); });
+  }
+  function renderRunways(P) {
+    var seen = {}, F = (P.fields || []).filter(function (f) { if (seen[f.ap.id]) return false; seen[f.ap.id] = 1; return true; });
+    $('#rwyWrap').hidden = !F.length;
+    $('#rwyPick').innerHTML = F.map(function (f) {
+      var a = f.ap, w = f.wx, ov = (S.rwOv || {})[a.id] || '', auto = AD.bestRunway(a, w ? w.wdir : null, w && !w.vrb ? w.wspd : 0, w ? w.gust : null);
+      function comp(id) {
+        if (!w || !w.wspd || w.vrb) return '';
+        var c = AD.bestRunway(a, w.wdir, w.wspd, w.gust, id); if (!c) return '';
+        var hw = Math.round(c.hw); return '  ' + (hw < 0 ? 'TW ' + (-hw) : 'HW ' + hw) + ' · X ' + Math.round(c.xwG);
+      }
+      var opts = '<option value="">Auto' + (auto ? ' · ' + auto.id : '') + '</option>' + AD.runwayEnds(a).map(function (id) {
+        return '<option value="' + id + '"' + (id === ov ? ' selected' : '') + '>' + id + comp(id) + '</option>';
+      }).join('');
+      return '<label><span class="lbl">' + esc(a.id) + '</span><select data-apt="' + esc(a.id) + '">' + opts + '</select></label>';
+    }).join('');
+    $$('#rwyPick select').forEach(function (s) { s.addEventListener('change', function () { S.rwOv = S.rwOv || {}; if (s.value) S.rwOv[s.dataset.apt] = s.value; else delete S.rwOv[s.dataset.apt]; save(); recompute(); }); });
   }
   function renderTabs() {
     var have = {}; PAGES.forEach(function (p) { have[p.tpl] = (have[p.tpl] || 0) + 1; });
