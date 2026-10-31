@@ -399,6 +399,7 @@ var AD = (typeof AD !== 'undefined') ? AD : {};
   // Weather minimums. OSU's minimums table was not provided, so the gate uses
   // FAA basic VFR (14 CFR 91.155, Class E below 10,000 MSL). Replace when the OSU table is in.
   AD.MINS = { ceilingAGL: 1000, visSM: 3, label: 'FAA basic VFR' };
+  AD.METAR_CEIL_WINDOW = 2 * 3600e3; // a METAR ceiling applies to legs starting within 2 h of the observation
 
   // OSU fuel stop list (tax-exempt paperwork on file)
   AD.FUEL_STOPS = ['DLZ', 'MRT', '16G', 'AKR', 'LPR', 'LUK', 'MFD', 'MGY', 'TOL', 'ZZV', 'AGC', 'ERI', 'EYE', 'FWA', 'IND',
@@ -1203,7 +1204,7 @@ if (typeof module !== 'undefined') module.exports = AD;
     P.legs = legs;
 
     // ---- per-leg altitude, climb, descent ----
-    var tCursor = etd.getTime();
+    var tCursor = etd.getTime(), noCeilData = [];
     legs.forEach(function (L, li) {
       // dominant course for the altitude rule
       var longest = 0, lk = 1;
@@ -1212,20 +1213,27 @@ if (typeof module !== 'undefined') module.exports = AD;
       L.mcRule = norm360(tc0 - mv(geo.along(L.pts[lk - 1], L.pts[lk], 0.5)));
       L.opts = AD.altOptions(L.mcRule, inp.rules);
       var maxElev = Math.max(L.from.elev || 0, L.to.elev || 0);
-      // ceiling along leg (MSL) from field and enroute observations/forecasts
-      var ceilMSL = null;
+      // ceiling along leg (MSL) from field and enroute observations/forecasts.
+      // A METAR only counts when the leg starts within 2 h of the observation; later legs use TAFs only.
+      var ceilMSL = null, ceilSrc = null, covered = false;
+      function takeCeil(msl, src) { if (ceilMSL == null || msl < ceilMSL) { ceilMSL = msl; ceilSrc = src; } }
+      function layerOf(w) { var l = (w.clouds || []).filter(function (c) { return c.b === w.ceil && /BKN|OVC|VV/.test(c.c); })[0]; return (l ? l.c : 'BKN') + ('00' + Math.round(w.ceil / 100)).slice(-3); }
       if (wx) {
         var samples = AD.routeSamples(L.pts, 10);
         var tDep = new Date(tCursor), tArr = new Date(tCursor + (L.len / 100) * 3600e3);
+        var fetchedAt = +(wx.fetchedAt || Date.now());
         Object.keys(wx.metars).forEach(function (id) {
           var a = AD.findAirport(db, id); if (!a) return;
           var md = Math.min.apply(null, samples.map(function (p) { return geo.dist(p, a); }));
           if (md > 15) return;
-          var m = wx.metars[id]; if (m.ceil != null) ceilMSL = Math.min(ceilMSL == null ? 1e9 : ceilMSL, m.ceil + a.e);
-          var tf = wx.tafs[id]; if (tf) { var wv = AD.tafWorst(tf, tDep, tArr); if (wv && wv.ceil != null) ceilMSL = Math.min(ceilMSL == null ? 1e9 : ceilMSL, wv.ceil + a.e); }
+          var m = wx.metars[id], obsT = m.time ? m.time.getTime() : fetchedAt;
+          if (tDep.getTime() - obsT <= AD.METAR_CEIL_WINDOW) covered = true;
+          if (m.ceil != null && tDep.getTime() - obsT <= AD.METAR_CEIL_WINDOW) takeCeil(m.ceil + a.e, id + ' METAR ' + layerOf(m));
+          var tf = wx.tafs[id]; if (tf) { var wv = AD.tafWorst(tf, tDep, tArr); if (wv) covered = true; if (wv && wv.ceil != null) takeCeil(wv.ceil + a.e, id + ' TAF ' + layerOf(wv)); }
         });
+        if (!covered) noCeilData.push(li + 1);
       }
-      L.ceilMSL = ceilMSL;
+      L.ceilMSL = ceilMSL; L.ceilSrc = ceilSrc;
       var minAlt = maxElev + 2000, pick = null;
       if (inp.altOv && inp.altOv[li] && L.opts.indexOf(inp.altOv[li]) >= 0) { pick = inp.altOv[li]; L.altManual = true; }
       else {
@@ -1242,9 +1250,10 @@ if (typeof module !== 'undefined') module.exports = AD;
         }
       }
       L.alt = pick;
-      if (inp.rules !== 'IFR' && ceilMSL != null && L.alt + 500 > ceilMSL) flag('stop', 'Leg ' + (li + 1) + ': ' + L.alt + ' ft cruise is within 500 ft of the ceiling (' + Math.round(ceilMSL / 100) * 100 + ' MSL) along the route', 'ceil');
+      if (inp.rules !== 'IFR' && ceilMSL != null && L.alt + 500 > ceilMSL) flag('stop', 'Leg ' + (li + 1) + ': ' + L.alt + ' ft cruise is within 500 ft of the ceiling (' + Math.round(ceilMSL / 100) * 100 + ' MSL' + (ceilSrc ? ', ' + ceilSrc : '') + ') along the route', 'ceil');
       tCursor += (L.len / 100) * 3600e3 + GROUND_MIN * 60e3;
     });
+    if (noCeilData.length && inp.rules !== 'IFR') flag('warn', (noCeilData.length > 1 ? 'Legs ' : 'Leg ') + noCeilData.join(', ') + ': no current METAR or TAF covers ' + (noCeilData.length > 1 ? 'them' : 'it') + ', so ceilings were not checked. Refresh weather when newer TAFs are out.', 'ceil');
     function trial(L, alt) {
       var paF = (L.from.elev || 0) + (29.92 - altim) * 1000, paC = alt + (29.92 - altim) * 1000;
       var cl = AD.climb(ac.model, paF, paC, 0), tas = 110;
