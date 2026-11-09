@@ -1,5 +1,5 @@
-// Same-origin proxy so the page can read aviationweather.gov and tfr.faa.gov.
-const ALLOW = ['https://aviationweather.gov/api/data/', 'https://tfr.faa.gov/tfrapi/'];
+// Same-origin proxy so the page can read aviationweather.gov, tfr.faa.gov and Open-Meteo (model winds aloft).
+const ALLOW = ['https://aviationweather.gov/api/data/', 'https://tfr.faa.gov/tfrapi/', 'https://api.open-meteo.com/v1/'];
 export default async (req) => {
   const url = new URL(req.url).searchParams.get('u') || '';
   if (!ALLOW.some((p) => url.startsWith(p))) return new Response('Blocked', { status: 400 });
