@@ -1069,9 +1069,10 @@ if (typeof module !== 'undefined') module.exports = AD;
       }
     };
   };
-  // Netlify build: same-origin proxy at /api/wx
+  // Weather proxy: same-origin /api/wx on Netlify; Cloudflare Worker (worker/wx.js) on GitHub Pages
+  AD.WX_PROXY = /github\.io$/.test(location.hostname) ? 'https://osu-autodispatch-wx.REPLACE-ME.workers.dev' : '/api/wx';
   AD.proxy = { get: async function (url) {
-    var r = await fetch('/api/wx?u=' + encodeURIComponent(url));
+    var r = await fetch(AD.WX_PROXY + '?u=' + encodeURIComponent(url));
     if (!r.ok) throw { code: 'proxy', message: 'Weather proxy returned ' + r.status };
     return r.text();
   } };
