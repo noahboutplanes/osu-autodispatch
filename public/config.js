@@ -1,2 +1,2 @@
-// Address of the free weather relay (relay/worker.js). Example: 'https://autodispatch-wx.YOURNAME.workers.dev'
-window.AD_CONFIG = { relay: '' };
+// Address of the free weather relay (relay/worker.js).
+window.AD_CONFIG = { relay: 'https://autodispatch-wx.alapatnoah.workers.dev/' };
