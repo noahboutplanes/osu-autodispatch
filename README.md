@@ -10,7 +10,11 @@ Fills the OSU C172 data card, OSU nav log, weather brief and Jeppesen VFR nav lo
 
 Winds aloft are NOAA RRFS/GFS model winds via Open-Meteo (CC BY 4.0, free for non-commercial use). The NWS FB winds/temps text product was retired with the NAM on 3 Nov 2026 (SCN 26-47).
 
-Not a legal weather briefing. Use ForeFlight or 1-800-WX-BRIEF.
+## Disclaimer
+
+**Not an official briefing source. PIC is responsible for verifying all data.**
+
+AutoDispatch is an unofficial student project for educational and planning-reference use only. It is not affiliated with or endorsed by The Ohio State University, the FAA, or any aircraft manufacturer. It is not an approved weather briefing, dispatch, or flight planning source. Weather, NOTAM, and performance data may be delayed, incomplete, or wrong. Always get an official briefing (1-800-WX-BRIEF or ForeFlight) and verify all figures against the aircraft POH. The pilot in command is solely responsible for the safety of the flight. Provided "as is," without warranty of any kind; use at your own risk.
 
 ## Set up your own copy
 
@@ -21,3 +25,7 @@ Not a legal weather briefing. Use ForeFlight or 1-800-WX-BRIEF.
 ## Legacy
 
 - `legacy/v1.0/` — AutoDispatch 1.0 (formerly the `osuautodispatch` repo). **Inactive** — kept for reference only; only `public/` is published.
+
+## License
+
+The code is under the [MIT License](LICENSE). The blank forms in `public/forms/` belong to their owners (OSU and Jeppesen) and are not covered by it.
