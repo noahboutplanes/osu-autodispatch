@@ -1,7 +1,5 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"></head><body>
-<title>OSU AutoDispatch 2.2</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OSU AutoDispatch 2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -189,9 +187,6 @@ th.n { color: var(--muted); font-family: var(--display); }
 .links a { color: var(--scarlet); font-weight: 600; font-size: 14px; }
 .about { font-size: 12.5px; color: var(--muted); margin-top: 26px; }
 .about p { margin: 0 0 6px; max-width: 95ch; }
-.about .credit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink, inherit); }
-.about .credit a { color: var(--scarlet); font-weight: 600; text-decoration: none; }
-.about .credit a:hover { text-decoration: underline; }
 #results[data-state="error"] .needs-plan { display: none; }
 
 /* Mode picker (start screen) and the quiet header switch */
@@ -216,6 +211,9 @@ th.n { color: var(--muted); font-family: var(--display); }
 .picker-box .fine { text-align: center; }
 body.mode-local .xc-only { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .go, .btn, #tabs button, .seg button { transition: background-color .15s, color .15s; } }
+.about .credit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink, inherit); }
+.about .credit a { color: var(--scarlet); font-weight: 600; text-decoration: none; }
+.about .credit a:hover { text-decoration: underline; }
 </style>
 
 <header class="band">
@@ -312,7 +310,7 @@ body.mode-local .xc-only { display: none !important; }
       <h3>Paste weather to finish</h3>
       <p id="fallbackWhy"></p>
       <p>Open both links, copy all the text from each, and paste it below. Everything recalculates as soon as it’s pasted.</p>
-      <div class="links"><a id="lnkMetar" target="_blank" rel="noopener">METARs and TAFs on the route</a><a id="lnkWinds" target="_blank" rel="noopener">Winds aloft</a></div>
+      <div class="links"><a id="lnkMetar" target="_blank" rel="noopener">METARs and TAFs on the route</a><a id="lnkWinds" target="_blank" rel="noopener">Winds aloft (RRFS/GFS model)</a></div>
       <label class="lbl" for="paste">Pasted weather</label>
       <textarea id="paste" spellcheck="false" placeholder="METAR KOSU 301553Z VRB04KT 10SM CLR 17/06 A3035&#10;TAF KCMH 301133Z 3012/3112 ..."></textarea>
     </div>
@@ -328,7 +326,7 @@ body.mode-local .xc-only { display: none !important; }
           <button class="btn primary" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span>Download PDF</span></button>
         </div>
       </div>
-      <p class="fine" id="pdfNote" hidden>Saving files isn’t available in this view. </p>
+      <p class="fine" id="pdfNote" hidden>Saving files isn’t available in this view.</p>
       <p class="fine" style="margin-top:8px"><span id="pageCount"></span> · blue is filled in for you; signatures, initials and NOTAMs stay yours.</p>
       <div class="sheetwrap" id="sheetWrap"><div id="sheet" class="sheet-stack"></div></div>
     </div>
@@ -340,13 +338,13 @@ body.mode-local .xc-only { display: none !important; }
 </main>
 <footer class="about gut">
   <p>Performance comes from the OSU C172P, 172R and 172S POH charts (short-field takeoff and landing, time/fuel/distance to climb, cruise at the chosen power). Weight and balance uses the OSU fleet sheet empty weights and the data card arms. Magnetic variation is from the World Magnetic Model; courses are measured at each leg’s midpoint. Airport, runway and frequency data come from OurAirports; check frequencies against the Chart Supplement.</p>
-  <p>Weather minimums use FAA basic VFR (1,000 ft and 3 SM) until the OSU minimums table is added. Weather comes from aviationweather.gov and tfr.faa.gov and is not a legal briefing. NOTAMs are not pulled.</p>
+  <p>Weather minimums use FAA basic VFR (1,000 ft and 3 SM) until the OSU minimums table is added. Weather comes from aviationweather.gov and tfr.faa.gov; winds aloft are NOAA RRFS/GFS model winds via Open-Meteo, because NOAA retired the FB winds aloft tables with the NAM on 3 Nov 2026. Not a legal briefing. NOTAMs are not pulled. Confirm everything with ForeFlight or 1-800-WX-BRIEF.</p>
   <p class="credit">Built by <a href="https://www.linkedin.com/in/noah-alapat" target="_blank" rel="noopener">Noah Alapat</a> · Complex Endorsed Private Pilot (ASEL), The Ohio State University · Questions or fixes: <a href="mailto:alapat.2@osu.edu">alapat.2@osu.edu</a></p>
 </footer>
 
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
-AD={NETLIFY:true};
 // ===== Fleet, model limits, ICAO filing data =====
 var AD = (typeof AD !== 'undefined') ? AD : {};
 (function (AD) {
@@ -379,13 +377,13 @@ var AD = (typeof AD !== 'undefined') ? AD : {};
 
   // Model limits: OSU fleet sheet (V-speeds, fuel, MTOW) + POH Sec 2/6 (ramp, CG envelope)
   AD.MODELS = {
-    P: { name: '172P', mtow: 2400, ramp: 2407, usable: 40, tabs: null, taxi: 1.1,
+    P: { name: '172P', mtow: 2400, ramp: 2407, usable: 40, taxi: 1.1,
       fwd: [[1950, 35.0], [2400, 39.5]], aft: 47.3, util: { max: 2100, aft: 40.5 },
       v: { s0: 33, s1: 44, r: 55, x: 60, y: 76, g: 65, ref: 61, fe: '85(110)', a: [[1600, 82], [2000, 92], [2450, 99]], no: 127, ne: 158 } },
-    R: { name: '172R', mtow: 2450, ramp: 2457, usable: 53, tabs: 35, taxi: 1.1,
+    R: { name: '172R', mtow: 2450, ramp: 2457, usable: 53, taxi: 1.1,
       fwd: [[1950, 35.0], [2450, 40.0]], aft: 47.3, util: { max: 2100, aft: 40.5 },
       v: { s0: 33, s1: 44, r: 55, x: 60, y: 79, g: 65, ref: 62, fe: '85(110)', a: [[1600, 82], [2000, 92], [2450, 99]], no: 127, ne: 163 } },
-    S: { name: '172S', mtow: 2550, ramp: 2558, usable: 53, tabs: 35, taxi: 1.4,
+    S: { name: '172S', mtow: 2550, ramp: 2558, usable: 53, taxi: 1.4,
       fwd: [[1950, 35.0], [2550, 41.0]], aft: 47.3, util: { max: 2200, aft: 40.5 },
       v: { s0: 40, s1: 48, r: 55, x: 62, y: 74, g: 68, ref: 61, fe: '85(110)', a: [[1900, 90], [2200, 98], [2550, 105]], no: 129, ne: 163 } }
   };
@@ -403,7 +401,6 @@ var AD = (typeof AD !== 'undefined') ? AD : {};
   // Weather minimums. OSU's minimums table was not provided, so the gate uses
   // FAA basic VFR (14 CFR 91.155, Class E below 10,000 MSL). Replace when the OSU table is in.
   AD.MINS = { ceilingAGL: 1000, visSM: 3, label: 'FAA basic VFR' };
-  AD.METAR_CEIL_WINDOW = 2 * 3600e3; // a METAR ceiling applies to legs starting within 2 h of the observation
 
   // OSU fuel stop list (tax-exempt paperwork on file)
   AD.FUEL_STOPS = ['DLZ', 'MRT', '16G', 'AKR', 'LPR', 'LUK', 'MFD', 'MGY', 'TOL', 'ZZV', 'AGC', 'ERI', 'EYE', 'FWA', 'IND',
@@ -489,28 +486,64 @@ if (typeof module !== 'undefined') module.exports = AD;
   };
 
   // Route string -> points. Airports are stops (landings); navaids and lat/lon are turn points.
+  // Coordinate fixes. Accepts the usual ways people write them:
+  //   40.18°N/82.88°W  40.18N/82.88W  N40.18/W82.88  40.18N 82.88W  40.18/-82.88
+  //   4011N/08253W (ICAO)  40°10.8'N/082°52.8'W  40°10'48"N/82°52'48"W
+  // The id becomes a compact label like 4011N/08253W for the nav logs.
+  function ddmm(v, deg) { var a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60); if (m === 60) { d++; m = 0; } return ('00' + d).slice(-deg) + ('0' + m).slice(-2); }
+  AD.coordLabel = function (la, lo) { return ddmm(la, 2) + (la < 0 ? 'S' : 'N') + '/' + ddmm(lo, 3) + (lo < 0 ? 'W' : 'E'); };
+  function oneAxis(t, axis) { // returns signed degrees or null
+    t = t.replace(/[°º˚]/g, 'D').replace(/[′’']/g, 'M').replace(/[″”"]|MM/g, 'S');
+    var hs = axis === 'lat' ? 'NS' : 'EW', m;
+    // hemisphere letter at the front or back
+    var h = null;
+    if (hs.indexOf(t.charAt(0)) >= 0) { h = t.charAt(0); t = t.slice(1); }
+    else if (hs.indexOf(t.charAt(t.length - 1)) >= 0) { h = t.charAt(t.length - 1); t = t.slice(0, -1); }
+    var v = null;
+    if ((m = t.match(/^(-?\d+(?:\.\d+)?)D?$/))) v = +m[1];                                   // 40.18 / 40.18°
+    else if ((m = t.match(/^(-?\d+)D(\d+(?:\.\d+)?)M?$/))) v = Math.abs(+m[1]) + +m[2] / 60;   // 40°10.8'
+    else if ((m = t.match(/^(-?\d+)D(\d+)M(\d+(?:\.\d+)?)S?$/))) v = Math.abs(+m[1]) + +m[2] / 60 + +m[3] / 3600; // 40°10'48"
+    if (v == null) return null;
+    if (/^-/.test(t) && v > 0) v = -v;
+    if (h === 'S' || h === 'W') v = -Math.abs(v);
+    return v;
+  }
+  AD.parseCoord = function (t) {
+    var m = t.match(/^(\d{2})(\d{2})?([NS])\/?(\d{2,3})(\d{2})?([EW])$/); // ICAO 4011N/08253W, 40N083W
+    if (m) {
+      var la0 = +m[1] + (+m[2] || 0) / 60, lo0 = +m[4] + (+m[5] || 0) / 60;
+      if (m[3] === 'S') la0 = -la0; if (m[6] === 'W') lo0 = -lo0;
+      return { lat: la0, lon: lo0 };
+    }
+    var parts = t.split('/'); if (parts.length !== 2) return null;
+    var A = parts[0], B = parts[1], la, lo;
+    // allow the pair in either order if hemisphere letters say so
+    if (/[EW]/.test(A) && /[NS]/.test(B)) { var x = A; A = B; B = x; }
+    la = oneAxis(A, 'lat'); lo = oneAxis(B, 'lon');
+    if (la == null || lo == null || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
+    // Plain unsigned numbers in the US (e.g. 40.18/82.88): treat the longitude as west
+    if (!/[EW-]/.test(B) && lo > 0 && la > 15 && la < 72) lo = -lo;
+    return { lat: la, lon: lo };
+  };
   AD.parseRoute = function (str, db) {
-    var toks = (str || '').toUpperCase().replace(/[,>→]/g, ' ').replace(/\s-\s/g, ' ').split(/\s+/).filter(Boolean);
+    var src = (str || '').normalize('NFKC')
+      .replace(/[​-‍⁠﻿]/g, '')                                    // invisible chars from copy/paste
+      .replace(/[⁄∕⧸／╱]/g, '/').replace(/[−‒]/g, '-')     // look-alike slashes and minus signs
+      .toUpperCase()
+      .replace(/[,>→]/g, ' ').replace(/\s-\s/g, ' ')
+      .replace(/\s*\/\s*/g, '/')                                                         // "40.18°N / 82.88°W"
+      .replace(/(\d(?:[\d.°º˚′’'″”"]*)\s*[NS])\s+([EW]?\s*\d[\d.°º˚′’'″”"]*\s*[EW]?)(?=\s|$)/g, function (all, a, b) { // "40.18N 82.88W"
+        return /[EW]/.test(b) ? a.replace(/\s+/g, '') + '/' + b.replace(/\s+/g, '') : all; })
+      .replace(/(^|[\s\/])([NSEW])\s+(?=\d)/g, '$1$2')
+      .replace(/(^|\s)([NS]\d[\d.°º˚′’'″”"]*)\s+([EW]\d[\d.°º˚′’'″”"]*)(?=\s|$)/g, '$1$2/$3');   // "N40.18 W82.88"                                   // "N 40.18/W 82.88"
+    var toks = src.split(/\s+/).filter(Boolean);
     var pts = [], errors = [];
     toks.forEach(function (t) {
       if (t === 'DCT' || t === 'DIRECT') return;
-      var m = t.match(/^(\d{2})(\d{2})?([NS])\/?(\d{2,3})(\d{2})?([EW])$/);
-      if (m) {
-        var la = +m[1] + (+m[2] || 0) / 60, lo = +m[4] + (+m[5] || 0) / 60;
-        if (m[3] === 'S') la = -la; if (m[6] === 'W') lo = -lo;
-        pts.push({ id: t, name: t, kind: 'll', lat: la, lon: lo, stop: false }); return;
-      }
-      var m2 = t.match(/^(-?\d+\.\d+)\/(-?\d+\.\d+)$/);
-      if (m2) { pts.push({ id: t, name: t, kind: 'll', lat: +m2[1], lon: +m2[2], stop: false }); return; }
-      // Decimal degrees with hemisphere letters, e.g. 40.06°N/83.20°W, N40.06/W083.20, 40.06N/83.2W
-      var m3 = t.replace(/[°º˚]/g, '').match(/^([NS])?(\d{1,2}(?:\.\d+)?)([NS])?\/([EW])?(\d{1,3}(?:\.\d+)?)([EW])?$/);
-      if (m3 && (m3[1] || m3[3]) && (m3[4] || m3[6]) && !(m3[1] && m3[3]) && !(m3[4] && m3[6])) {
-        var la3 = +m3[2], lo3 = +m3[5];
-        if (la3 <= 90 && lo3 <= 180) {
-          if ((m3[1] || m3[3]) === 'S') la3 = -la3; if ((m3[4] || m3[6]) === 'W') lo3 = -lo3;
-          var id3 = Math.abs(la3).toFixed(2) + (la3 < 0 ? 'S' : 'N') + '/' + Math.abs(lo3).toFixed(2) + (lo3 < 0 ? 'W' : 'E');
-          pts.push({ id: id3, name: id3, kind: 'll', lat: la3, lon: lo3, stop: false }); return;
-        }
+      if (/\d/.test(t) && /[\/°º˚]|^\d{4}[NS]/.test(t)) {
+        var c = AD.parseCoord(t);
+        if (c) { var id = AD.coordLabel(c.lat, c.lon); pts.push({ id: id, name: id, kind: 'll', lat: c.lat, lon: c.lon, stop: false }); return; }
+        if (/\//.test(t)) { errors.push('Can’t read coordinate ' + t + ' (try 40.18N/82.88W)'); return; }
       }
       var ap = null, nv = null;
       if (t.length === 4 || /\d/.test(t)) ap = AD.findAirport(db, t);
@@ -876,25 +909,34 @@ if (typeof module !== 'undefined') module.exports = AD;
   };
 
   // ---------- Winds aloft (FB) ----------
+  // Token-based FB parser: works whether the text keeps its fixed columns or the browser collapsed
+  // the spacing / joined the lines. Missing low levels (high stations) are aligned from the right.
   AD.parseFB = function (text, now) {
-    var lines = text.split(/\r?\n/), hdr = null, out = { st: {} };
-    lines.forEach(function (l) {
-      var m = l.match(/VALID (\d{2})(\d{2})(\d{2})Z\s+FOR USE (\d{4})-(\d{4})Z/);
-      if (m) { out.valid = dayHourToDate(+m[1], +m[2], +m[3], now || new Date()); out.use = m[4] + '–' + m[5] + 'Z'; }
-      if (/^FT\s+3000/.test(l)) {
-        hdr = []; var re = /\d{4,5}/g, mm;
-        while ((mm = re.exec(l))) hdr.push({ alt: +mm[0], end: mm.index + mm[0].length });
-        return;
-      }
-      if (hdr && /^[A-Z0-9]{3}\s/.test(l)) {
-        var id = l.slice(0, 3), rec = {}, start = 4;
-        hdr.forEach(function (h) {
-          var s = l.slice(start, h.end).trim(); start = h.end;
-          if (h.alt <= 18000) rec[h.alt] = decodeFB(s, h.alt);
-        });
+    var out = { st: {} };
+    var m = text.match(/VALID\s+(\d{2})(\d{2})(\d{2})Z\s+FOR USE\s+(\d{4})-(\d{4})Z/);
+    if (m) { out.valid = dayHourToDate(+m[1], +m[2], +m[3], now || new Date()); out.use = m[4] + '–' + m[5] + 'Z'; }
+    var toks = text.replace(/\r/g, ' ').split(/\s+/).filter(Boolean), i = 0;
+    while (i < toks.length) {
+      if (toks[i] !== 'FT' || !/^3000$/.test(toks[i + 1] || '')) { i++; continue; }
+      var levels = []; i++;
+      while (i < toks.length && /^\d{4,5}$/.test(toks[i])) { levels.push(+toks[i]); i++; }
+      var id = null, vals = [];
+      var flush = function () {
+        if (!id || !vals.length) return;
+        var rec = {}, off = levels.length - vals.length;
+        if (off < 0) { vals = vals.slice(-levels.length); off = 0; }
+        vals.forEach(function (v, k) { var alt = levels[off + k]; if (alt <= 18000) rec[alt] = decodeFB(v, alt); });
         out.st[id] = rec;
+      };
+      for (; i < toks.length; i++) {
+        var t = toks[i];
+        if (t === 'FT') break;
+        if (/^[A-Z][A-Z0-9]{2}$/.test(t)) { flush(); id = t; vals = []; continue; }
+        if (/^\d{4}([+-]\d{2}|\d{2})?$/.test(t)) { if (id) vals.push(t); continue; }
+        if (id) { flush(); id = null; vals = []; }
       }
-    });
+      flush();
+    }
     out.n = Object.keys(out.st).length;
     return out;
   };
@@ -906,58 +948,8 @@ if (typeof module !== 'undefined') module.exports = AD;
     if (s.length >= 7) { var sg = s[4], tv = +s.slice(5, 7); t = sg === '-' ? -tv : (sg === '+' ? tv : -tv); }
     return { d: dd * 10, s: ff, t: t };
   }
-  // ---------- Winds aloft (model) ----------
-  // NWS retired the FB text product with the NAM on 3 Nov 2026 (SCN 26-47), so winds come from
-  // GFS/HRRR pressure levels via Open-Meteo, on a grid over the route, interpolated to the flight's mid time.
-  var OM = 'https://api.open-meteo.com/v1/gfs';
-  var OM_LV = [975, 950, 925, 900, 850, 800, 750, 700, 650, 600];
-  AD.modelGrid = function (bbox) {
-    var lat0 = bbox[0], lon0 = bbox[1], lat1 = bbox[2], lon1 = bbox[3], step = 0.25, pts = [];
-    while ((Math.floor((lat1 - lat0) / step) + 1) * (Math.floor((lon1 - lon0) / step) + 1) > 48) step += 0.25;
-    for (var la = lat0; la <= lat1 + 1e-6; la += step)
-      for (var lo = lon0; lo <= lon1 + 1e-6; lo += step) pts.push([+la.toFixed(2), +lo.toFixed(2)]);
-    return pts;
-  };
-  AD.modelUrl = function (q) {
-    var pts = AD.modelGrid(q.bbox), vars = [];
-    OM_LV.forEach(function (L) { ['wind_speed_', 'wind_direction_', 'geopotential_height_', 'temperature_'].forEach(function (v) { vars.push(v + L + 'hPa'); }); });
-    function hr(ms) { return new Date(ms).toISOString().slice(0, 13) + ':00'; }
-    return OM + '?latitude=' + pts.map(function (p) { return p[0]; }).join(',') + '&longitude=' + pts.map(function (p) { return p[1]; }).join(',') +
-      '&hourly=' + vars.join(',') + '&wind_speed_unit=kn&timezone=GMT&models=gfs_seamless' +
-      '&start_hour=' + hr(q.t0 - 3600e3) + '&end_hour=' + hr(q.t1 + 3600e3);
-  };
-  AD.parseModel = function (text, tMid) {
-    var j = JSON.parse(text);
-    if (j && j.error) throw { code: 'model', message: j.reason || 'model winds error' };
-    if (!Array.isArray(j)) j = [j];
-    var out = { src: 'model', st: {}, pos: {}, n: 0, valid: new Date(tMid), use: 'model' };
-    function uvOf(d, s) { var a = d * Math.PI / 180; return [s * Math.sin(a), s * Math.cos(a)]; }
-    j.forEach(function (loc, i) {
-      var H = loc && loc.hourly; if (!H || !H.time || !H.time.length) return;
-      var times = H.time.map(function (s) { return Date.parse(s + 'Z'); }), k = 0;
-      while (k < times.length - 2 && times[k + 1] <= tMid) k++;
-      var k1 = Math.min(k + 1, times.length - 1), f = k1 === k ? 0 : clamp((tMid - times[k]) / (times[k1] - times[k]), 0, 1);
-      var gnd = (loc.elevation || 0) * 3.28084, rec = {};
-      OM_LV.forEach(function (L) {
-        var g = H['geopotential_height_' + L + 'hPa'], ws = H['wind_speed_' + L + 'hPa'], wd = H['wind_direction_' + L + 'hPa'], tt = H['temperature_' + L + 'hPa'];
-        if (!g || g[k] == null || ws[k] == null || wd[k] == null) return;
-        function at(a) { return a[k1] == null ? a[k] : a[k] + f * (a[k1] - a[k]); }
-        var A = uvOf(wd[k], ws[k]), B = ws[k1] == null || wd[k1] == null ? A : uvOf(wd[k1], ws[k1]);
-        var u = A[0] + f * (B[0] - A[0]), v = A[1] + f * (B[1] - A[1]), zft = at(g) * 3.28084;
-        if (zft < gnd + 300) return; // below terrain
-        rec[Math.round(zft)] = { d: AD.util.norm360(Math.atan2(u, v) * 180 / Math.PI), s: Math.sqrt(u * u + v * v), t: tt && tt[k] != null ? at(tt) : null };
-      });
-      if (Object.keys(rec).length) { var id = 'M' + i; out.st[id] = rec; out.pos[id] = [loc.latitude, loc.longitude]; out.n++; }
-    });
-    return out;
-  };
-  AD.windsSrc = function (fb) {
-    if (!fb) return '';
-    return fb.src === 'model' ? 'GFS/HRRR model (Open-Meteo) for ' + AD.fmtZ(fb.valid) : 'FB valid ' + AD.fmtZ(fb.valid) + ', for use ' + fb.use;
-  };
-
   function stationAt(rec, alt) {
-    var levels = Object.keys(rec).map(Number).filter(function (a) { return rec[a]; }).sort(function (a, b) { return a - b; });
+    var levels = [3000, 6000, 9000, 12000, 18000].filter(function (a) { return rec[a]; });
     if (!levels.length) return null;
     function uv(r) { var a = r.d * Math.PI / 180; return [r.s * Math.sin(a), r.s * Math.cos(a)]; }
     var lo = null, hi = null;
@@ -975,11 +967,12 @@ if (typeof module !== 'undefined') module.exports = AD;
     }
     return { u: u, v: v, t: temp };
   }
-  AD.windAt = function (fb, lat, lon, alt) {
+  AD.windAt = function (fb, lat, lon, alt, t) {
     if (!fb || !fb.n) return null;
+    if (fb.kind === 'model') return modelWindAt(fb, lat, lon, alt, t);
     var c = [];
     Object.keys(fb.st).forEach(function (id) {
-      var p = (fb.pos && fb.pos[id]) || AD.FBST[id]; if (!p) return;
+      var p = AD.FBST[id]; if (!p) return;
       var d = geo.dist({ lat: lat, lon: lon }, { lat: p[0], lon: p[1] });
       if (d > 300) return;
       var w = stationAt(fb.st[id], alt); if (w) c.push({ id: id, d: Math.max(d, 1), w: w });
@@ -993,8 +986,103 @@ if (typeof module !== 'undefined') module.exports = AD;
     return { dir: Math.round(dir), spd: Math.round(spd), temp: swt ? st / swt : null, from: c.map(function (x) { return x.id; }) };
   };
 
+  // ---------- Model winds aloft (replaces the FB tables NOAA retired with the NAM, 3 Nov 2026) ----------
+  // Open-Meteo serves NOAA's RRFS (the NAM's replacement) and GFS on pressure levels. RRFS is used where it has
+  // data; GFS fills any hour or level RRFS lacks. Wind direction is true, speed knots, temps °C.
+  AD.MW_LEVELS = [1000, 975, 950, 925, 900, 875, 850, 825, 800, 775, 750, 700, 650, 600];
+  AD.MW_MODELS = ['ncep_rrfs_conus', 'gfs_seamless'];
+  AD.modelWindsURL = function (pts, t0, t1) {
+    var vars = [];
+    AD.MW_LEVELS.forEach(function (l) { ['wind_speed', 'wind_direction', 'temperature', 'geopotential_height'].forEach(function (v) { vars.push(v + '_' + l + 'hPa'); }); });
+    function iso(d) { return d.toISOString().slice(0, 13) + ':00'; }
+    return 'https://api.open-meteo.com/v1/gfs?latitude=' + pts.map(function (p) { return p.lat.toFixed(3); }).join(',') +
+      '&longitude=' + pts.map(function (p) { return p.lon.toFixed(3); }).join(',') +
+      '&hourly=' + vars.join(',') + '&models=' + AD.MW_MODELS.join(',') + '&wind_speed_unit=kn&timeformat=unixtime' +
+      '&start_hour=' + iso(t0) + '&end_hour=' + iso(t1);
+  };
+  AD.parseModelWinds = function (list) {
+    var out = { kind: 'model', pts: [], n: 0, models: {} };
+    (list || []).forEach(function (loc) {
+      var h = loc && loc.hourly; if (!h || !h.time) return;
+      var elevFt = (loc.elevation || 0) * 3.28084, prof = [];
+      h.time.forEach(function (ts, ti) {
+        var lv = [];
+        AD.MW_LEVELS.forEach(function (l) {
+          var got = null;
+          AD.MW_MODELS.concat(['']).some(function (m) {
+            var sfx = m ? '_' + m : '';
+            var sp = (h['wind_speed_' + l + 'hPa' + sfx] || [])[ti], dr = (h['wind_direction_' + l + 'hPa' + sfx] || [])[ti];
+            var tc = (h['temperature_' + l + 'hPa' + sfx] || [])[ti], gz = (h['geopotential_height_' + l + 'hPa' + sfx] || [])[ti];
+            if (sp == null || dr == null || gz == null) return false;
+            got = { sp: sp, dr: dr, t: tc, ft: gz * 3.28084, m: m || 'model' }; return true;
+          });
+          if (!got || got.ft < elevFt + 300) return; // below ground or in the surface layer: skip
+          var a = got.dr * Math.PI / 180;
+          lv.push({ ft: got.ft, u: got.sp * Math.sin(a), v: got.sp * Math.cos(a), t: got.t });
+          out.models[got.m] = 1;
+        });
+        lv.sort(function (x, y) { return x.ft - y.ft; });
+        prof.push({ t: ts * 1000, lv: lv });
+      });
+      out.pts.push({ lat: loc.latitude, lon: loc.longitude, elevFt: elevFt, prof: prof });
+    });
+    out.n = out.pts.length;
+    var ts = out.pts.length ? out.pts[0].prof.map(function (p) { return p.t; }) : [];
+    out.from = ts.length ? new Date(ts[0]) : null; out.to = ts.length ? new Date(ts[ts.length - 1]) : null;
+    out.label = (out.models.ncep_rrfs_conus ? 'RRFS' : '') + (out.models.ncep_rrfs_conus && out.models.gfs_seamless ? '/' : '') + (out.models.gfs_seamless ? 'GFS' : '') || 'Model';
+    return out;
+  };
+  function profAt(lv, alt) {
+    if (!lv.length) return null;
+    if (alt <= lv[0].ft) return { u: lv[0].u, v: lv[0].v, t: lv[0].t == null ? null : lv[0].t + (lv[0].ft - alt) / 1000 * 2 };
+    for (var i = 1; i < lv.length; i++) if (alt <= lv[i].ft) {
+      var f = (alt - lv[i - 1].ft) / (lv[i].ft - lv[i - 1].ft);
+      return { u: lerp(lv[i - 1].u, lv[i].u, f), v: lerp(lv[i - 1].v, lv[i].v, f), t: lv[i - 1].t == null || lv[i].t == null ? null : lerp(lv[i - 1].t, lv[i].t, f) };
+    }
+    var z = lv[lv.length - 1]; return { u: z.u, v: z.v, t: z.t == null ? null : z.t - (alt - z.ft) / 1000 * 2 };
+  }
+  function pointAt(pt, alt, tm) {
+    var pr = pt.prof; if (!pr.length) return null;
+    var i = 0; while (i < pr.length - 1 && pr[i + 1].t <= tm) i++;
+    var A = profAt(pr[i].lv, alt); if (i >= pr.length - 1 || tm <= pr[i].t) return A;
+    var B = profAt(pr[i + 1].lv, alt), f = clamp((tm - pr[i].t) / (pr[i + 1].t - pr[i].t), 0, 1);
+    if (!A) return B; if (!B) return A;
+    return { u: lerp(A.u, B.u, f), v: lerp(A.v, B.v, f), t: A.t == null || B.t == null ? (A.t != null ? A.t : B.t) : lerp(A.t, B.t, f) };
+  }
+  function modelWindAt(mw, lat, lon, alt, t) {
+    var tm = (t || mw.refT || new Date()).getTime(), c = [];
+    mw.pts.forEach(function (p) {
+      var d = geo.dist({ lat: lat, lon: lon }, p); if (d > 150) return;
+      var w = pointAt(p, alt, tm); if (w) c.push({ d: Math.max(d, 0.5), w: w });
+    });
+    if (!c.length) return null;
+    c.sort(function (a, b) { return a.d - b.d; }); c = c.slice(0, 3);
+    var su = 0, sv = 0, st = 0, sw = 0, swt = 0;
+    c.forEach(function (x) { var k = 1 / (x.d * x.d); su += x.w.u * k; sv += x.w.v * k; sw += k; if (x.w.t != null) { st += x.w.t * k; swt += k; } });
+    var u = su / sw, v = sv / sw, spd = Math.sqrt(u * u + v * v);
+    return { dir: Math.round(spd < 0.5 ? 0 : AD.util.norm360(Math.atan2(u, v) * 180 / Math.PI)), spd: Math.round(spd), temp: swt ? st / swt : null, from: [mw.label] };
+  }
+  // Points to ask the model for: route samples (≤ 24), or a ring around the field for a local flight.
+  AD.windPoints = function (pts) {
+    if (!pts || !pts.length) return [];
+    if (pts.length === 1 || AD.geo.dist(pts[0], pts[pts.length - 1]) < 1 && pts.length === 2) {
+      var c = pts[0], k = Math.cos(c.lat * Math.PI / 180);
+      return [c, { lat: c.lat + 0.33, lon: c.lon }, { lat: c.lat - 0.33, lon: c.lon }, { lat: c.lat, lon: c.lon + 0.33 / k }, { lat: c.lat, lon: c.lon - 0.33 / k }];
+    }
+    var tot = 0; for (var i = 1; i < pts.length; i++) tot += AD.geo.dist(pts[i - 1], pts[i]);
+    var step = Math.max(15, tot / 20), s = AD.routeSamples(pts, step), out = [];
+    s.forEach(function (p) { if (!out.some(function (q) { return AD.geo.dist(p, q) < step * 0.6; })) out.push(p); });
+    return out.slice(0, 24);
+  };
+  // Wind source text for the forms and the weather panel
+  AD.windSrcText = function (fb) {
+    if (!fb) return 'Winds aloft not loaded; calm assumed';
+    if (fb.kind === 'model') return fb.label + ' model winds (NOAA via Open-Meteo), ' + AD.fmtZ(fb.from) + '–' + AD.fmtZ(fb.to);
+    return 'FB valid ' + AD.fmtZ(fb.valid) + ', for use ' + fb.use;
+  };
+
   // ---------- raw text bundles (live or pasted) ----------
-  AD.wxFromText = function (text, now, tMid) {
+  AD.wxFromText = function (text, now) {
     now = now || new Date();
     var wx = { metars: {}, tafs: {}, fb: null };
     var t = text.replace(/\r/g, '');
@@ -1015,10 +1103,9 @@ if (typeof module !== 'undefined') module.exports = AD;
       var d = AD.decodeMetar(l, now);
       if (!wx.metars[d.id] || (d.time && wx.metars[d.id].time && d.time > wx.metars[d.id].time)) wx.metars[d.id] = d;
     });
-    if (/^FT\s+3000/m.test(t)) wx.fb = AD.parseFB(t, now);
-    if (/"geopotential_height_\d+hPa"/.test(t)) {
-      try { var m = AD.parseModel(jsonPart(t), tMid || now.getTime()); if (m.n) wx.fb = m; } catch (e) { /* ignore partial paste */ }
-    }
+    if (/\bFT\s+3000\s+6000/.test(t)) wx.fb = AD.parseFB(t, now);
+    var ji = t.search(/[\[{]\s*\{?\s*"latitude"/);
+    if (ji >= 0) { try { var mw = AD.parseModelWinds(AD.parseJsonList(t.slice(ji))); if (mw.n) wx.fb = mw; } catch (e) { /* not model JSON */ } }
     return wx;
   };
 
@@ -1036,70 +1123,106 @@ if (typeof module !== 'undefined') module.exports = AD;
     return txt.replace(/\n\[truncated[^\]]*\]\s*$/, '');
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Each product is checked for the right content before it is accepted. 2.2 reused one tab and could read
+  // the previous page (or a half-loaded one) after navigating, so winds and hazards were silently empty.
   AD.browser = function (mcp) {
-    var tabId = AD._tabId || null, S = 'host:claude_browser';
-    async function read() {
-      for (var k = 0; k < 10; k++) {
-        try {
-          var r = await mcp.callTool(S, 'get_page_text', { tabId: tabId, max_chars: 400000 });
-          var t = pageText(r);
-          if (/still loading/i.test(t) && t.length < 200) { await sleep(500); continue; }
-          return stripHeader(t);
-        } catch (e) {
-          if (e && /loading/i.test(e.message || '') && k < 9) { await sleep(600); continue; }
-          throw e;
-        }
+    var tabId = AD._tabId || null, S = 'host:claude_browser', lastText = null;
+    async function readOnce() {
+      var r = await mcp.callTool(S, 'get_page_text', { tabId: tabId, max_chars: 400000 });
+      return pageText(r);
+    }
+    async function open(url, fresh) {
+      if (tabId && !fresh) {
+        try { await mcp.callTool(S, 'navigate', { url: url, tabId: tabId }); await sleep(500); return; }
+        catch (e) { if (e && (e.code === 'cancelled' || e.code === 'not_in_manifest' || e.code === 'server_not_connected')) throw e; }
       }
-      throw { code: 'timeout', message: 'Page did not finish loading' };
+      var r = await mcp.callTool(S, 'preview_start', { url: url });
+      var m = pageText(r).match(/tabId[^A-Za-z0-9_-]+([A-Za-z0-9_-]+)/);
+      tabId = AD._tabId = m ? m[1] : undefined;
+      await sleep(600);
+    }
+    async function settle(url, ok, allowEmpty) {
+      var t = '', why = 'no answer', key = url.split('?')[0].split('/').pop(), same = 0, stuck = 0;
+      for (var k = 0; k < 9; k++) {
+        try {
+          var raw = await readOnce();
+          if (/still loading/i.test(raw) && raw.length < 200) { why = 'still loading'; await sleep(500); continue; }
+          // if the tool's header names the page URL, it must be the one we asked for
+          var hi = raw.indexOf('\n---\n'), head = hi >= 0 ? raw.slice(0, hi) : '', urls = head.match(/https?:\/\/[^\s)"'\]]+/g);
+          // AWC answers "204 No Content" when nothing is issued; a browser then stays on the old page.
+          if (urls && !urls.some(function (u) { return u.indexOf(key) >= 0; })) { why = 'old page'; if (allowEmpty && ++stuck >= 6) return ''; await sleep(500); continue; }
+          t = stripHeader(raw);
+          if (lastText != null && t === lastText && (t.length > 40 || same++ < 3)) { why = 'old page'; if (allowEmpty && ++stuck >= 6) return ''; await sleep(500); continue; }
+          if (ok(t)) return t;
+          why = 'unexpected content';
+        } catch (e) {
+          if (e && (e.code === 'cancelled' || e.code === 'not_in_manifest' || e.code === 'server_not_connected')) throw e;
+          why = (e && (e.message || e.code)) || 'read failed';
+        }
+        await sleep(600);
+      }
+      throw { code: 'bad_content', message: why };
     }
     return {
-      get: async function (url) {
-        var opened = false;
-        if (tabId) {
-          try { await mcp.callTool(S, 'navigate', { url: url, tabId: tabId }); opened = true; }
-          catch (e) { if (e && (e.code === 'cancelled' || e.code === 'not_in_manifest' || e.code === 'server_not_connected')) throw e; tabId = null; }
+      get: async function (url, ok, allowEmpty) {
+        ok = ok || function () { return true; };
+        var t;
+        try { await open(url, false); t = await settle(url, ok, allowEmpty); }
+        catch (e) {
+          if (e && (e.code === 'cancelled' || e.code === 'not_in_manifest' || e.code === 'server_not_connected')) throw e;
+          try { await open(url, true); t = await settle(url, ok, allowEmpty); } // one retry in a fresh tab
+          catch (e2) { throw { code: 'bad_content', message: (e && e.message) || (e2 && e2.message) || 'no answer' }; }
         }
-        if (!opened) {
-          var r = await mcp.callTool(S, 'preview_start', { url: url });
-          var m = pageText(r).match(/tabId[^A-Za-z0-9_-]+([A-Za-z0-9_-]+)/);
-          tabId = AD._tabId = m ? m[1] : undefined;
-          await sleep(400);
-        }
-        return read();
+        if (t !== '') lastText = t; return t;
       }
     };
   };
-  // Netlify build: same-origin proxy at /api/wx
-  AD.proxy = { get: async function (url) {
-    var r = await fetch('/api/wx?u=' + encodeURIComponent(url));
-    if (!r.ok) throw { code: 'proxy', message: 'Weather proxy returned ' + r.status };
-    return r.text();
-  } };
+  // Hosted build: Open-Meteo allows direct reads; aviationweather.gov and tfr.faa.gov send no CORS
+  // headers, so those go through the relay set in config.js (source in relay/worker.js).
+  AD.web = function (relay) {
+    return { get: async function (url, ok) {
+      var direct = url.indexOf('https://api.open-meteo.com/') === 0, why = 'no answer';
+      if (!direct && !relay) throw { code: 'no_relay', message: 'weather relay not set up' };
+      for (var k = 0; k < 2; k++) {
+        if (k) await sleep(1200);
+        var c = new AbortController(), tm = setTimeout(function () { c.abort(); }, 20000);
+        try {
+          var r = await fetch(direct ? url : relay + '?u=' + encodeURIComponent(url), { signal: c.signal, cache: 'no-store' }), t = await r.text();
+          if (!r.ok) { why = 'HTTP ' + r.status; if (r.status < 500 && r.status !== 429) break; continue; }
+          if (ok && !ok(t)) { why = 'unexpected content'; continue; }
+          return t;
+        } catch (e) { why = e && e.name === 'AbortError' ? 'timed out' : 'could not connect'; }
+        finally { clearTimeout(tm); }
+      }
+      throw { code: 'web', message: why };
+    } };
+  };
+  // content checks
+  var looksJson = function (t) { var s = t.trim(); if (!s) return true; var i = s.search(/[\[{]/); return i >= 0 && i < 80 && !/\bFT\s+3000\b/.test(s) && !/\b[A-Z0-9]{4} \d{6}Z\b/.test(s.slice(0, 400)); };
   AD.wxFetch = async function (mcp, q, onStep) {
-    var b = AD.NETLIFY ? AD.proxy : AD.browser(mcp), now = new Date(), wx = { metars: {}, tafs: {}, fb: null, sig: [], gair: [], pireps: [], tfrs: null, errors: [], source: 'live', fetchedAt: now };
+    var b = mcp ? AD.browser(mcp) : AD.web((window.AD_CONFIG || {}).relay), now = new Date(), wx = { metars: {}, tafs: {}, fb: null, sig: [], gair: [], pireps: [], tfrs: null, errors: [], source: 'live', fetchedAt: now };
     var bb = q.bbox.map(function (v) { return v.toFixed(2); }).join(',');
     var steps = [
-      ['METARs and TAFs', AWC + 'metar?bbox=' + bb + '&format=raw&taf=true', function (t) { var w = AD.wxFromText(t, now); wx.metars = w.metars; wx.tafs = w.tafs; }],
-      ['Winds aloft', async function () {
-        try {
-          var m = AD.parseModel(jsonPart(await b.get(AD.modelUrl(q))), q.tMid);
-          if (!m.n) throw { code: 'model', message: 'no model winds returned' };
-          wx.fb = m;
-        } catch (e) { // fall back to the legacy FB product in case it comes back
-          var fb = AD.parseFB(await b.get(AWC + 'windtemp?region=us&level=low&fcst=' + q.fcst), now);
-          if (!fb.n) throw e;
-          wx.fb = fb; wx.fbFcst = q.fcst;
-        }
-      }],
-      ['SIGMETs', AWC + 'airsigmet?format=json', function (t) { wx.sig = JSON.parse(jsonPart(t)); }],
-      ['AIRMETs', AWC + 'gairmet?format=json', function (t) { wx.gair = JSON.parse(jsonPart(t)); }],
-      ['PIREPs', AWC + 'pirep?id=' + q.center + '&distance=' + q.radius + '&age=3&format=json', function (t) { wx.pireps = JSON.parse(jsonPart(t)); }],
-      ['TFRs', 'https://tfr.faa.gov/tfrapi/exportTfrList', function (t) { wx.tfrs = JSON.parse(jsonPart(t)); }]
+      ['METARs and TAFs', AWC + 'metar?bbox=' + bb + '&format=raw&taf=true',
+        function (t) { return !t.trim() || /\b[A-Z0-9]{4} \d{6}Z\b/.test(t); },
+        function (t) { var w = AD.wxFromText(t, now); wx.metars = w.metars; wx.tafs = w.tafs; }],
+      ['Winds aloft', q.windsURL,
+        function (t) { return /"hourly"/.test(t) || /"error"\s*:\s*true/.test(t); },
+        function (t) {
+          var m = t.match(/"reason"\s*:\s*"([^"]+)"/); if (/"error"\s*:\s*true/.test(t)) throw new Error(m ? m[1] : 'model winds error');
+          wx.fb = AD.parseModelWinds(parseJsonList(t)); wx.fb.refT = q.etd;
+          if (!wx.fb.n) throw new Error('no wind profiles decoded');
+        }],
+      // SIGMETs as GeoJSON: it returns an empty list instead of a 204 when none are active
+      ['SIGMETs', AWC + 'airsigmet?format=geojson', function (t) { return /FeatureCollection|"features"/.test(t); }, function (t) { wx.sig = parseJsonList(t).map(sigFromFeature); }],
+      ['AIRMETs', AWC + 'gairmet?format=json', looksJson, function (t) { wx.gair = parseJsonList(t); }, true],
+      ['PIREPs', AWC + 'pirep?id=' + q.center + '&distance=' + q.radius + '&age=3&format=json', looksJson, function (t) { wx.pireps = parseJsonList(t); }, true],
+      ['TFRs', 'https://tfr.faa.gov/tfrapi/exportTfrList', looksJson, function (t) { wx.tfrs = parseJsonList(t); }]
     ];
     for (var i = 0; i < steps.length; i++) {
       var s = steps[i];
       if (onStep) onStep(s[0], i, steps.length);
-      try { if (typeof s[1] === 'function') await s[1](); else { var txt = await b.get(s[1]); s[2](txt); } }
+      try { var txt = await b.get(s[1], s[2], s[4]); s[3](txt); }
       catch (e) {
         if (i === 0) throw e; // first call failing = no browser here
         wx.errors.push(s[0] + ': ' + ((e && (e.message || e.code)) || 'failed'));
@@ -1107,10 +1230,38 @@ if (typeof module !== 'undefined') module.exports = AD;
     }
     return wx;
   };
+  function toSec(v) { if (v == null || v === '') return null; if (typeof v === 'number') return v > 1e12 ? v / 1000 : v; var d = Date.parse(v); return isNaN(d) ? null : d / 1000; }
+  function sigFromFeature(f) {
+    if (!f || !f.properties) return f; // already a plain SIGMET record
+    var p = f.properties, g = f.geometry || {}, ring = null;
+    if (g.type === 'Polygon') ring = g.coordinates[0]; else if (g.type === 'MultiPolygon') ring = g.coordinates[0][0];
+    var o = {}; Object.keys(p).forEach(function (k) { o[k] = p[k]; });
+    o.coords = (ring || []).map(function (c) { return { lat: c[1], lon: c[0] }; });
+    o.validTimeFrom = toSec(p.validTimeFrom); o.validTimeTo = toSec(p.validTimeTo);
+    o.rawAirSigmet = p.rawAirSigmet || p.rawSigmet || p.rawText || '';
+    return o;
+  }
+  AD.sigFromFeature = sigFromFeature;
   function jsonPart(t) {
     var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
     return a >= 0 && z > a ? t.slice(a, z + 1) : '[]';
   }
+  // Parse a JSON array; if the page text was cut off, keep every complete object before the cut.
+  function parseJsonList(t) {
+    var s = jsonPart(t);
+    try { var v = JSON.parse(s); return Array.isArray(v) ? v : (v && Array.isArray(v.features) ? v.features : (v ? [v] : [])); } catch (e) { /* salvage below */ }
+    var out = [], depth = 0, start = -1, inStr = false, esc = false, arr = s.charAt(0) === '[';
+    for (var i = arr ? 1 : 0; i < s.length; i++) {
+      var c = s[i];
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === '{' || c === '[') { if (depth === 0) start = i; depth++; }
+      else if (c === '}' || c === ']') { depth--; if (depth === 0 && start >= 0) { try { out.push(JSON.parse(s.slice(start, i + 1))); } catch (e2) { } start = -1; } if (depth < 0) break; }
+    }
+    if (!out.length) throw new Error('unreadable JSON');
+    return out;
+  }
+  AD.parseJsonList = parseJsonList;
 
   // ---------- Hazards along the route ----------
   function pip(pt, poly) { // poly [{lat,lon}]
@@ -1146,22 +1297,39 @@ if (typeof module !== 'undefined') module.exports = AD;
     var s0 = t0.getTime() / 1000, s1 = t1.getTime() / 1000;
     (wx.sig || []).forEach(function (s) {
       if (!s.coords || s.coords.length < 3) return;
-      if (s.validTimeTo && s.validTimeTo < s0) return; if (s.validTimeFrom && s.validTimeFrom > s1) return;
+      var vf = typeof s.validTimeFrom === 'string' ? Date.parse(s.validTimeFrom) / 1000 : s.validTimeFrom, vt = typeof s.validTimeTo === 'string' ? Date.parse(s.validTimeTo) / 1000 : s.validTimeTo;
+      if (vt && vt < s0) return; if (vf && vf > s1) return;
       var poly = s.coords.map(function (c) { return { lat: +c.lat, lon: +c.lon }; });
       var conv = /CONVECTIVE/i.test(s.hazard || '') || /CONVECTIVE/.test(s.rawAirSigmet || '');
       var buf = conv ? 25 : 0, md = Math.min.apply(null, samples.map(function (p) { return polyDist(p, poly); }));
       if (md <= buf + 0.1) out.sigmets.push({ conv: conv, type: s.airSigmetType, hazard: s.hazard, series: s.seriesId, dist: md, raw: s.rawAirSigmet, to: s.validTimeTo });
     });
-    var seen = {};
+    // G-AIRMET snapshots are valid at one time (every 3 h). Keep only those within 90 min of the
+    // flight window, and merge every snapshot of the same hazard so the altitude band is the full one.
+    function gTime(g) {
+      var v = g.validTime != null ? g.validTime : (g.valid_time != null ? g.valid_time : g.validTimeFrom);
+      if (v == null || v === '') return null;
+      if (typeof v === 'number' || /^\d+$/.test(String(v))) { v = +v; return new Date(v < 1e12 ? v * 1000 : v); }
+      var d = new Date(String(v).replace(' ', 'T').replace(/(\d)$/, '$1Z').replace(/ZZ$/, 'Z'));
+      return isNaN(d) ? null : d;
+    }
+    function lvlFt(v) { if (v == null || v === '' || /SFC|FZL/i.test(String(v))) return 0; var n = +v; return isNaN(n) ? 0 : n * 100; }
+    var gw0 = t0.getTime() - 90 * 60e3, gw1 = t1.getTime() + 90 * 60e3, byHz = {};
     (wx.gair || []).forEach(function (g) {
       if (g.geometryType && g.geometryType !== 'AREA') return;
       if (!GNAMES[g.hazard] || /FZLVL|TURB-HI/.test(g.hazard)) return;
       if (!g.coords || g.coords.length < 3) return;
+      var vt = gTime(g); if (vt && (vt.getTime() < gw0 || vt.getTime() > gw1)) return;
       var poly = g.coords.map(function (c) { return { lat: +c.lat, lon: +c.lon }; });
-      var hit = samples.some(function (p) { return pip(p, poly); });
-      if (!hit) return;
-      var key = g.hazard; if (seen[key]) return; seen[key] = 1;
-      out.airmets.push({ hazard: g.hazard, name: GNAMES[g.hazard], product: g.product, top: g.top, base: g.base, due: g.due_to, tag: g.tag });
+      if (!samples.some(function (p) { return pip(p, poly); })) return;
+      var lo = lvlFt(g.base), hi = g.top == null || g.top === '' ? 18000 : lvlFt(g.top), cur = byHz[g.hazard];
+      if (!cur) {
+        cur = byHz[g.hazard] = { hazard: g.hazard, name: GNAMES[g.hazard], product: g.product, top: g.top, base: g.base, due: g.due_to, tag: g.tag, loFt: lo, hiFt: hi };
+        out.airmets.push(cur);
+      } else {
+        if (lo < cur.loFt) { cur.loFt = lo; cur.base = g.base; }
+        if (hi > cur.hiFt) { cur.hiFt = hi; cur.top = g.top; }
+      }
     });
     (wx.pireps || []).forEach(function (p) {
       if (p.lat == null) return;
@@ -1232,7 +1400,7 @@ if (typeof module !== 'undefined') module.exports = AD;
     var etd = inp.etd; P.etd = etd;
     var dep = pts[0].ap;
     var mv = function (p) { return AD.magvar(p.lat, p.lon, etd); };
-    var fuelGal = inp.fuel === 'tabs' ? (M.tabs || M.usable) : (inp.fuel === 'full' || inp.fuel == null ? M.usable : clamp(+inp.fuel || 0, 0, M.usable));
+    var fuelGal = inp.fuel === 'full' || inp.fuel == null || inp.fuel === 'tabs' ? M.usable : clamp(+inp.fuel || 0, 0, M.usable);
     P.fob = fuelGal;
     var load = { front: +inp.front || 0, rear: +inp.rear || 0, bag1: +inp.bag1 || 0, bag2: +inp.bag2 || 0 };
 
@@ -1244,9 +1412,9 @@ if (typeof module !== 'undefined') module.exports = AD;
 
     // ---- cruise performance reference ----
     var pct = inp.pct || 65;
-    function perfAt(alt, lat, lon) {
+    function perfAt(alt, lat, lon, tm) {
       var pa = alt + (29.92 - altim) * 1000;
-      var w = wx && wx.fb ? AD.windAt(wx.fb, lat, lon, alt) : null;
+      var w = wx && wx.fb ? AD.windAt(wx.fb, lat, lon, alt, tm || etd) : null;
       var oat = w && w.temp != null ? w.temp : AD.isaTemp(pa);
       var c = AD.cruise(ac.model, pa, oat, pct);
       return { pa: pa, oat: oat, w: w, c: c };
@@ -1261,10 +1429,13 @@ if (typeof module !== 'undefined') module.exports = AD;
       P.eta = new Date(etd.getTime() + hrs * 3600e3);
       P.expectedHrs = hrs;
       P.fuelRemain = fuelGal - M.taxi - hrs * lc.gph;
-      var reserveMin = 30;
+      // night: same civil-twilight test as cross-country (2.2 skipped this for local flights)
+      P.night = AD.isNight(etd, dep.lat, dep.lon) || AD.isNight(P.eta, dep.lat, dep.lon);
+      var lss = AD.sunset(etd, dep.lat, dep.lon); P.sunset = lss.set; P.dusk = lss.dusk;
+      var reserveMin = inp.rules === 'IFR' || P.night ? 45 : 30;
       P.fuel = { fob: fuelGal, taxi: M.taxi, burn: hrs * lc.gph, reserveMin: reserveMin, reserveGal: reserveMin / 60 * lc.gph };
       P.fuel.required = M.taxi + P.fuel.burn + P.fuel.reserveGal;
-      if (P.fuelRemain < P.fuel.reserveGal) flag('stop', 'Fuel: ' + P.fuel.required.toFixed(1) + ' gal needed for ' + hrs + ' h plus a 30 min reserve; ' + fuelGal + ' gal on board', 'fuel');
+      if (P.fuelRemain < P.fuel.reserveGal) flag('stop', 'Fuel: ' + P.fuel.required.toFixed(1) + ' gal needed for ' + hrs + ' h plus a ' + reserveMin + ' min reserve; ' + fuelGal + ' gal on board', 'fuel');
       P.wb = AD.wb(ac, load, fuelGal, P.totals.burn, M.taxi);
       finishCommon();
       return P;
@@ -1281,7 +1452,7 @@ if (typeof module !== 'undefined') module.exports = AD;
     P.legs = legs;
 
     // ---- per-leg altitude, climb, descent ----
-    var tCursor = etd.getTime(), noCeilData = [];
+    var tCursor = etd.getTime();
     legs.forEach(function (L, li) {
       // dominant course for the altitude rule
       var longest = 0, lk = 1;
@@ -1290,27 +1461,20 @@ if (typeof module !== 'undefined') module.exports = AD;
       L.mcRule = norm360(tc0 - mv(geo.along(L.pts[lk - 1], L.pts[lk], 0.5)));
       L.opts = AD.altOptions(L.mcRule, inp.rules);
       var maxElev = Math.max(L.from.elev || 0, L.to.elev || 0);
-      // ceiling along leg (MSL) from field and enroute observations/forecasts.
-      // A METAR only counts when the leg starts within 2 h of the observation; later legs use TAFs only.
-      var ceilMSL = null, ceilSrc = null, covered = false;
-      function takeCeil(msl, src) { if (ceilMSL == null || msl < ceilMSL) { ceilMSL = msl; ceilSrc = src; } }
-      function layerOf(w) { var l = (w.clouds || []).filter(function (c) { return c.b === w.ceil && /BKN|OVC|VV/.test(c.c); })[0]; return (l ? l.c : 'BKN') + ('00' + Math.round(w.ceil / 100)).slice(-3); }
+      // ceiling along leg (MSL) from field and enroute observations/forecasts
+      var ceilMSL = null;
       if (wx) {
         var samples = AD.routeSamples(L.pts, 10);
         var tDep = new Date(tCursor), tArr = new Date(tCursor + (L.len / 100) * 3600e3);
-        var fetchedAt = +(wx.fetchedAt || Date.now());
         Object.keys(wx.metars).forEach(function (id) {
           var a = AD.findAirport(db, id); if (!a) return;
           var md = Math.min.apply(null, samples.map(function (p) { return geo.dist(p, a); }));
           if (md > 15) return;
-          var m = wx.metars[id], obsT = m.time ? m.time.getTime() : fetchedAt;
-          if (tDep.getTime() - obsT <= AD.METAR_CEIL_WINDOW) covered = true;
-          if (m.ceil != null && tDep.getTime() - obsT <= AD.METAR_CEIL_WINDOW) takeCeil(m.ceil + a.e, id + ' METAR ' + layerOf(m));
-          var tf = wx.tafs[id]; if (tf) { var wv = AD.tafWorst(tf, tDep, tArr); if (wv) covered = true; if (wv && wv.ceil != null) takeCeil(wv.ceil + a.e, id + ' TAF ' + layerOf(wv)); }
+          var m = wx.metars[id]; if (m.ceil != null) ceilMSL = Math.min(ceilMSL == null ? 1e9 : ceilMSL, m.ceil + a.e);
+          var tf = wx.tafs[id]; if (tf) { var wv = AD.tafWorst(tf, tDep, tArr); if (wv && wv.ceil != null) ceilMSL = Math.min(ceilMSL == null ? 1e9 : ceilMSL, wv.ceil + a.e); }
         });
-        if (!covered) noCeilData.push(li + 1);
       }
-      L.ceilMSL = ceilMSL; L.ceilSrc = ceilSrc;
+      L.ceilMSL = ceilMSL;
       var minAlt = maxElev + 2000, pick = null;
       if (inp.altOv && inp.altOv[li] && L.opts.indexOf(inp.altOv[li]) >= 0) { pick = inp.altOv[li]; L.altManual = true; }
       else {
@@ -1327,10 +1491,9 @@ if (typeof module !== 'undefined') module.exports = AD;
         }
       }
       L.alt = pick;
-      if (inp.rules !== 'IFR' && ceilMSL != null && L.alt + 500 > ceilMSL) flag('stop', 'Leg ' + (li + 1) + ': ' + L.alt + ' ft cruise is within 500 ft of the ceiling (' + Math.round(ceilMSL / 100) * 100 + ' MSL' + (ceilSrc ? ', ' + ceilSrc : '') + ') along the route', 'ceil');
+      if (inp.rules !== 'IFR' && ceilMSL != null && L.alt + 500 > ceilMSL) flag('stop', 'Leg ' + (li + 1) + ': ' + L.alt + ' ft cruise is within 500 ft of the ceiling (' + Math.round(ceilMSL / 100) * 100 + ' MSL) along the route', 'ceil');
       tCursor += (L.len / 100) * 3600e3 + GROUND_MIN * 60e3;
     });
-    if (noCeilData.length && inp.rules !== 'IFR') flag('warn', (noCeilData.length > 1 ? 'Legs ' : 'Leg ') + noCeilData.join(', ') + ': no current METAR or TAF covers ' + (noCeilData.length > 1 ? 'them' : 'it') + ', so ceilings were not checked. Refresh weather when newer TAFs are out.', 'ceil');
     function trial(L, alt) {
       var paF = (L.from.elev || 0) + (29.92 - altim) * 1000, paC = alt + (29.92 - altim) * 1000;
       var cl = AD.climb(ac.model, paF, paC, 0), tas = 110;
@@ -1349,17 +1512,17 @@ if (typeof module !== 'undefined') module.exports = AD;
       var fOat = fWx && fWx.temp != null ? fWx.temp : AD.isaTemp(paF);
       var cl = AD.climb(ac.model, paF, paC, fOat - AD.isaTemp(paF));
       var midC = geo.along(L.pts[0], L.pts[1], Math.min(1, 5 / Math.max(L.cum[1], 5)));
-      var wC = wx && wx.fb ? AD.windAt(wx.fb, midC.lat, midC.lon, (L.from.elev + L.alt) / 2) : null;
+      var wC = wx && wx.fb ? AD.windAt(wx.fb, midC.lat, midC.lon, (L.from.elev + L.alt) / 2, new Date(t)) : null;
       var oatC = wC && wC.temp != null ? wC.temp : AD.isaTemp((paF + paC) / 2);
       var tasC = AD.tasFromCas(cl.kias, (paF + paC) / 2, oatC);
       var tc1 = geo.legTC(L.pts[0], L.pts[1]);
       var triC = AD.windTri(tc1, tasC, wC ? wC.dir : 0, wC ? wC.spd : 0);
       var dClimb = Math.min(L.len, triC.gs * cl.min / 60);
-      var mid = geo.along(L.from, L.to, 0.5), cr = perfAt(L.alt, mid.lat, mid.lon);
+      var mid = geo.along(L.from, L.to, 0.5), cr = perfAt(L.alt, mid.lat, mid.lon, new Date(t + L.len / 220 * 3600e3));
       L.cruise = cr; L.climb = cl; L.climbTas = tasC; L.climbGs = triC.gs; L.dClimb = dClimb;
       var tpa = (L.to.elev || 0) + 1000, descMin = Math.max(0, (L.alt - tpa) / 500);
       var midD = geo.along(L.pts[L.pts.length - 2], L.to, 0.8);
-      var wD = wx && wx.fb ? AD.windAt(wx.fb, midD.lat, midD.lon, (L.alt + tpa) / 2) : null;
+      var wD = wx && wx.fb ? AD.windAt(wx.fb, midD.lat, midD.lon, (L.alt + tpa) / 2, new Date(t + L.len / 110 * 3600e3)) : null;
       var tcN = geo.legTC(L.pts[L.pts.length - 2], L.to);
       var triD = AD.windTri(tcN, cr.c.ktas, wD ? wD.dir : 0, wD ? wD.spd : 0);
       var dDesc = Math.min(L.len - dClimb, triD.gs * descMin / 60);
@@ -1389,7 +1552,7 @@ if (typeof module !== 'undefined') module.exports = AD;
         var tc = geo.legTC(a, b), v = mv(mp);
         var phase = mAt < dClimb ? 'climb' : (mAt > L.len - dDesc ? 'desc' : 'cruise');
         var alt = phase === 'cruise' ? L.alt : (phase === 'climb' ? (L.from.elev + L.alt) / 2 : (L.alt + tpa) / 2);
-        var w = wx && wx.fb ? AD.windAt(wx.fb, mp.lat, mp.lon, alt) : null;
+        var w = wx && wx.fb ? AD.windAt(wx.fb, mp.lat, mp.lon, alt, new Date(t)) : null;
         var pa = alt + (29.92 - altim) * 1000, oat = w && w.temp != null ? w.temp : AD.isaTemp(pa);
         var tas = phase === 'climb' ? AD.tasFromCas(cl.kias, pa, oat) : cr.c.ktas;
         var tri = AD.windTri(tc, tas, w ? w.dir : 0, w ? w.spd : 0);
@@ -1486,8 +1649,24 @@ if (typeof module !== 'undefined') module.exports = AD;
       // performance at every field
       P.fields = [];
       var fieldList = P.local ? [{ ap: dep, t: etd, kind: 'dep', wx: depWx }] : [{ ap: dep, t: etd, kind: 'dep', wx: depWx }].concat(P.legs.map(function (L) { return { ap: L.to.ap, t: L.arr, kind: 'arr', wx: L.toWx }; }));
+      // weight at each stop: landing = previous takeoff minus that leg's burn; takeoff = landing minus taxi
+      // (or back to full-fuel takeoff weight at a planned fuel stop). 2.2 used the final landing weight
+      // everywhere and never checked takeoff from an intermediate stop.
+      var stopW = [];
+      if (!P.local) {
+        var wCur = W.to.w;
+        P.legs.forEach(function (L, li) {
+          wCur -= (L.burn || 0) * 6;
+          var o = { ld: wCur, to: null };
+          if (li < P.legs.length - 1) {
+            if (P.fuelStopId && L.to.id === P.fuelStopId) wCur = W.to.w; else wCur -= M.taxi * 6;
+            o.to = wCur;
+          }
+          stopW[li + 1] = o;
+        });
+      }
       fieldList.forEach(function (F, fi) {
-        var a = F.ap, w = F.wx;
+        var a = F.ap, w = F.wx, sw = stopW[fi];
         var wd = w ? w.wdir : null, ws = w ? (w.vrb ? 0 : w.wspd) : 0, gst = w ? w.gust : null;
         var pk = inp.rwOv && inp.rwOv[a.id], rw = AD.bestRunway(a, wd, ws, gst, pk);
         if (pk && !rw) rw = AD.bestRunway(a, wd, ws, gst);
@@ -1495,14 +1674,15 @@ if (typeof module !== 'undefined') module.exports = AD;
         var pa = (a.e || 0) + (29.92 - (w && w.altim ? w.altim : altim)) * 1000;
         var oat = w && w.temp != null ? w.temp : AD.isaTemp(a.e || 0);
         var hw = rw ? Math.round(rw.hw) : 0;
-        var weightTO = W.to.w, weightLD = fi === 0 ? W.to.w : W.ld.w;
+        var weightTO = sw && sw.to != null ? sw.to : W.to.w, weightLD = fi === 0 ? W.to.w : (sw ? sw.ld : W.ld.w);
+        var departsHere = F.kind === 'dep' || P.local || !!(sw && sw.to != null);
         var to = AD.fieldPerf(ac.model, 'to', weightTO, pa, oat, hw, rw ? rw.hard : true);
         var ld = AD.fieldPerf(ac.model, 'ld', weightLD, pa, oat, hw, rw ? rw.hard : true);
-        var o = { ap: a, kind: F.kind, t: F.t, wx: w, rw: rw, pa: pa, oat: oat, da: AD.densAlt(pa, oat), to: to, ld: ld, vrbWind: w && w.vrb ? w.wspd : 0 };
+        var o = { ap: a, kind: F.kind, t: F.t, wx: w, rw: rw, pa: pa, oat: oat, da: AD.densAlt(pa, oat), to: to, ld: ld, wTO: weightTO, wLD: weightLD, departs: departsHere, vrbWind: w && w.vrb ? w.wspd : 0 };
         if (w && w.vrb && w.wspd) { o.xw = w.wspd; o.xwG = w.gust || w.wspd; } else { o.xw = rw ? rw.xw : 0; o.xwG = rw ? rw.xwG : 0; }
         P.fields.push(o);
         if (rw) {
-          if ((F.kind === 'dep' || P.local) && to.t50 && to.t50 > rw.len) flag('stop', a.id + ' rwy ' + rw.id + ': takeoff over 50 ft needs ' + to.t50 + ' ft; runway is ' + rw.len + ' ft', 'perf');
+          if (departsHere && to.t50 && to.t50 > rw.len) flag('stop', a.id + ' rwy ' + rw.id + ': takeoff over 50 ft needs ' + to.t50 + ' ft; runway is ' + rw.len + ' ft', 'perf');
           if (ld.t50 && ld.t50 > rw.len) flag('stop', a.id + ' rwy ' + rw.id + ': landing over 50 ft needs ' + ld.t50 + ' ft; runway is ' + rw.len + ' ft', 'perf');
           if (to.beyond || ld.beyond) flag('warn', a.id + ': conditions are outside the POH chart range; check performance by hand', 'perf');
         }
@@ -1553,12 +1733,13 @@ if (typeof module !== 'undefined') module.exports = AD;
         P.hz.airmets.forEach(function (a) {
           var alts = (a.base ? a.base : 'SFC') + '–' + (a.top || '');
           if (a.hazard === 'ICE') {
-            var lo = a.base === 'SFC' || !a.base ? 0 : +a.base * 100, hi = (+a.top || 0) * 100;
-            var myAlt = P.local ? 3000 : Math.max.apply(null, P.legs.map(function (L) { return L.alt; }));
-            flag(myAlt >= lo && myAlt <= hi ? 'stop' : 'warn', 'AIRMET Zulu icing ' + alts + ' on the route' + (myAlt >= lo && myAlt <= hi ? ' at your altitude' : ''), 'air');
+            // stop if any planned cruise altitude sits inside the icing band (2.2 only checked the highest leg)
+            var myAlts = P.local ? [3000] : P.legs.map(function (L) { return L.alt; });
+            var inBand = myAlts.some(function (x) { return x >= a.loFt && x <= a.hiFt; });
+            flag(inBand ? 'stop' : 'warn', 'AIRMET Zulu icing ' + alts + ' on the route' + (inBand ? ' at your altitude' : ''), 'air');
           } else flag('warn', 'AIRMET: ' + a.name + (a.top ? ' (' + alts + ')' : '') + ' on the route', 'air');
         });
-        if (wx.errors && wx.errors.length) flag('info', 'Some products did not load: ' + wx.errors.join('; '), 'wxerr');
+        if (wx.errors && wx.errors.length) flag('warn', 'Did not load, so not checked — look these up yourself before flight: ' + wx.errors.map(function (e) { return e.replace(/:.*$/, ''); }).join(', ') + ' (' + wx.errors.map(function (e) { return e.replace(/^[^:]*:\s*/, ''); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join('; ') + ')', 'wxerr');
       }
       // risk assessment
       var R = { items: [] }, worstVis = 10, worstCeil = null;
@@ -1863,7 +2044,7 @@ if (typeof module !== 'undefined') module.exports = AD;
         T(j, 80, 94.7, 726, 112.1, 'Cruise ' + C.rpm + ' RPM (' + Math.round(C.pct) + '%) · ' + r(C.ktas) + ' KTAS · ' + f1(C.gph) + ' GPH · climb ' + r(P.legs[0].climb.kias) + ' KIAS', { s: 8, a: 'l' });
         T(j, 80, 112.1, 726, 129.4, 'Fuel ' + P.fob + ' gal on board · ' + f1(P.fuel.required) + ' required (' + P.fuel.reserveMin + ' min reserve) · ' + f1(P.fuelRemain) + ' at landing', { s: 8, a: 'l' });
         T(j, 80, 129.4, 726, 146.6, 'Takeoff ' + comma(W.to.w) + ' lb, CG ' + W.to.cg.toFixed(1) + ' · ' + dep.id + ' rwy ' + (F0.rw ? F0.rw.id : '?') + ' TO ' + (F0.to.t50 || '?') + "' over 50 ft · " + dest.id + ' LDG ' + (FL.ld.t50 || '?') + "' over 50 ft", { s: 8, a: 'l' });
-        T(j, 80, 146.6, 726, 163.9, 'Winds aloft: ' + (wx && wx.fb ? AD.windsSrc(wx.fb) : 'not loaded (calm assumed)') + ' · Var from WMM', { s: 8, a: 'l' });
+        T(j, 80, 146.6, 726, 163.9, 'Winds aloft: ' + AD.windSrcText(wx && wx.fb) + ' · Var from WMM', { s: 8, a: 'l' });
       }
       T(j, 500, 198.1, 541.9, 215.5, '', { s: 8 });
       T(j, 541.9, 198.1, 566.6, 215.5, f1(C.gph), { s: 8 });
@@ -1965,11 +2146,10 @@ if (typeof module !== 'undefined') module.exports = AD;
   };
   AD.windsText = function (P, wx) {
     if (!wx || !wx.fb) return 'Winds aloft not loaded; calm assumed.';
-    var model = wx.fb.src === 'model';
-    var o = [model ? AD.windsSrc(wx.fb) + ', interpolated along the route:' : 'FB ' + AD.fmtZ(wx.fb.valid) + ' (for use ' + wx.fb.use + '), interpolated from ' + (P.rows[1] && P.rows[1].wspd != null ? 'nearest stations' : '') + ':'];
+    var o = [AD.windSrcText(wx.fb) + ', at each leg\'s time and altitude:'];
     P.legs.forEach(function (L, i) {
       var cr = L.cruise;
-      o.push('Leg ' + (i + 1) + ' ' + L.from.id + '–' + L.to.id + ' at ' + L.alt.toLocaleString() + ': ' + (cr.w ? AD.windStr({ wdir: cr.w.dir, wspd: cr.w.spd }) + ' kt' : 'calm') + ', ' + Math.round(cr.oat) + '°C (ISA' + (cr.oat - AD.isaTemp(cr.pa) >= 0 ? '+' : '') + Math.round(cr.oat - AD.isaTemp(cr.pa)) + ')' + (cr.w && !model ? ' — ' + cr.w.from.join(', ') : ''));
+      o.push('Leg ' + (i + 1) + ' ' + L.from.id + '–' + L.to.id + ' at ' + L.alt.toLocaleString() + ': ' + (cr.w ? AD.windStr({ wdir: cr.w.dir, wspd: cr.w.spd }) + ' kt' : 'calm') + ', ' + Math.round(cr.oat) + '°C (ISA' + (cr.oat - AD.isaTemp(cr.pa) >= 0 ? '+' : '') + Math.round(cr.oat - AD.isaTemp(cr.pa)) + ')' + (cr.w ? ' — ' + cr.w.from.join(', ') : ''));
     });
     return o.join('\n');
   };
@@ -2196,8 +2376,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     $('#paste').addEventListener('input', function () {
       var t = $('#paste').value.trim();
       if (!t) return;
-      var tMid = PLAN && PLAN.etd ? (PLAN.etd.getTime() + (PLAN.eta || PLAN.etd).getTime()) / 2 : Date.now();
-      WX = AD.wxFromText(t, new Date(), tMid); WX.source = 'paste'; WX.fetchedAt = new Date(); WX.sig = []; WX.gair = []; WX.pireps = []; WX.tfrs = null; WX.errors = [];
+      WX = AD.wxFromText(t, new Date()); WX.source = 'paste'; WX.fetchedAt = new Date(); WX.sig = []; WX.gair = []; WX.pireps = []; WX.tfrs = null; WX.errors = [];
       WX.bbox = null; recompute(); wxStatus();
     });
   }
@@ -2361,10 +2540,11 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     var P = PLAN; if (!P || !P.pts) return null;
     var la = P.pts.map(function (p) { return p.lat; }), lo = P.pts.map(function (p) { return p.lon; });
     var lat0 = Math.min.apply(null, la) - 0.45, lat1 = Math.max.apply(null, la) + 0.45, lon0 = Math.min.apply(null, lo) - 0.6, lon1 = Math.max.apply(null, lo) + 0.6;
-    var hrs = ((fromNyInput(S.etd) || new Date()) - Date.now()) / 3600e3;
+    var etd = fromNyInput(S.etd) || new Date(), eta = P.eta || new Date(etd.getTime() + 2 * 3600e3);
     var span = Math.max(lat1 - lat0, (lon1 - lon0) * 0.77) * 60;
-    var t0 = (P.etd || fromNyInput(S.etd) || new Date()).getTime(), t1 = Math.max(P.eta ? P.eta.getTime() : 0, t0 + 30 * 60e3);
-    return { bbox: [lat0, lon0, lat1, lon1], fcst: hrs <= 7 ? '06' : (hrs <= 13 ? '12' : '24'), center: P.pts[0].id, radius: Math.round(Math.max(60, span * 0.7 + 30)), t0: t0, t1: t1, tMid: (t0 + t1) / 2 };
+    var t0 = new Date(Math.min(etd.getTime(), Date.now()) - 3600e3), t1 = new Date(Math.max(eta.getTime(), Date.now()) + 3 * 3600e3);
+    return { bbox: [lat0, lon0, lat1, lon1], etd: etd, center: P.pts[0].id, radius: Math.round(Math.max(60, span * 0.7 + 30)),
+      windsURL: AD.modelWindsURL(AD.windPoints(P.pts), t0, t1) };
   }
   function wxCovers() {
     if (!WX || !WX.bbox || !PLAN || !PLAN.pts) return !!WX;
@@ -2375,8 +2555,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     busy = true; $('#go').disabled = true; $('#refresh').disabled = true;
     var q = routeQuery();
     try {
-      if (!AD.NETLIFY && !mcp && window.claude && window.claude.use) mcp = await window.claude.use('mcp');
-      if (!AD.NETLIFY && !mcp) throw { code: 'no_mcp' };
+      if (!mcp && window.claude && window.claude.use) mcp = await window.claude.use('mcp');
       setGo('Pulling weather…');
       var w = await AD.wxFetch(mcp, q, function (name, i, n) { setGo(name + ' (' + (i + 1) + '/' + n + ')'); });
       w.bbox = q.bbox; WX = w;
@@ -2392,8 +2571,8 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
   function showFallback(q, e) {
     var bb = q.bbox.map(function (v) { return v.toFixed(2); }).join(','), A = 'https://aviationweather.gov/api/data/';
     $('#lnkMetar').href = A + 'metar?bbox=' + bb + '&format=raw&taf=true';
-    $('#lnkWinds').href = AD.modelUrl(q);
-    var why = AD.NETLIFY ? 'The weather service didn’t answer' + (e && e.message ? ' (' + e.message + ')' : '') + '. Try again in a minute, or paste it in.' : e && e.code === 'cancelled' ? 'The browser request was declined.' : (e && e.code === 'no_mcp' ? 'Live weather runs through the Claude desktop app’s browser, which this view can’t reach.' : 'The Claude desktop app’s browser didn’t answer' + (e && e.message ? ' (' + e.message + ')' : '') + '.');
+    $('#lnkWinds').href = q.windsURL;
+    var why = e && e.code === 'no_relay' ? 'Live weather isn’t set up on this site yet. Paste it in for now.' : 'The weather service didn’t answer' + (e && e.message ? ' (' + e.message + ')' : '') + '. Try again in a minute, or paste it in.';
     $('#fallbackWhy').textContent = why;
     $('#fallback').hidden = false;
     if (window.innerWidth < 900) $('#fallback').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2412,7 +2591,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
         (w && w.metar ? '<code>' + esc(w.metar.raw.replace(/\s*RMK.*$/, '')) + '</code>' + (w.metarDist > 2 ? '<small>nearest report, ' + Math.round(w.metarDist) + ' NM</small>' : '') : '<small>No METAR within 25 NM</small>') +
         (w && w.taf ? '<code class="taf">' + esc(w.taf.raw.replace(/^TAF\s+/, '')) + '</code>' : '') +
         (w && w.src === 'TAF' ? '<small>Planned with the TAF at ' + AD.fmtLocal(f.t) + ' L: ' + esc(AD.wxLine(w)) + '</small>' : '') + '</div></div>';
-    }).join('') + (WX.fb ? '<p class="muted small">Winds aloft: ' + AD.windsSrc(WX.fb) + '. ' + (WX.errors && WX.errors.length ? 'Missing: ' + esc(WX.errors.join('; ')) : '') + '</p>' : '<p class="muted small">Winds aloft not loaded; calm wind and standard temperature assumed.</p>');
+    }).join('') + (WX.fb ? '<p class="muted small">Winds aloft: ' + esc(AD.windSrcText(WX.fb)) + '. ' + (WX.errors && WX.errors.length ? 'Missing: ' + esc(WX.errors.join('; ')) : '') + '</p>' : '<p class="muted small">Winds aloft not loaded; calm wind and standard temperature assumed.</p>');
   }
 
   // ---------- PDF ----------
@@ -2429,12 +2608,11 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
       var etd = fromNyInput(S.etd), d = nyParts(etd);
       var name = 'Dispatch ' + S.tail + ' ' + d.year + '-' + d.month + '-' + d.day + ' ' + PLAN.pts.map(function (p) { return p.id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 4).join('-') + '.pdf';
       var blob = new Blob([bytes], { type: 'application/pdf' });
-      if (AD.NETLIFY) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      } else {
-        if (!dl) throw { code: 'unavailable' };
-        await dl.save({ filename: name, data: blob });
+      if (dl) await dl.save({ filename: name, data: blob });
+      else { // plain browser download (any normal web page)
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       }
       lbl.textContent = 'Saved';
       setTimeout(function () { lbl.textContent = 'Download PDF'; }, 2000);
@@ -2469,7 +2647,7 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
   applyTheme(); fillTails(); syncInputs(); bind(); setMode(S.mode); setGo();
   setTimeout(function () { var b = document.querySelector('[data-pick="' + S.mode + '"]'); if (b) b.focus(); }, 0);
   if (!S.student) $('details.more').open = true;
-  if (!AD.NETLIFY && window.claude && window.claude.use) {
+  if (window.claude && window.claude.use) {
     window.claude.use('downloads').then(function (d) { dl = d; if (!d) { $('#pdf').hidden = true; $('#pdfNote').hidden = false; } }).catch(function () { });
   }
 })(AD);
