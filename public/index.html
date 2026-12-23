@@ -209,6 +209,11 @@ th.n { color: var(--muted); font-family: var(--display); }
 .picker-opts .eg { font-family: var(--mono); font-size: 13px; color: var(--scarlet); }
 .picker-opts span:last-child { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .picker-box .fine { text-align: center; }
+.disclaimer { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.disclaimer h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .02em; color: var(--warn); }
+.disclaimer p { margin: 0; font-size: 14px; line-height: 1.45; }
+.disclaimer .btn { justify-self: start; }
+.about .pic { color: var(--ink); font-weight: 600; }
 body.mode-local .xc-only { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .go, .btn, #tabs button, .seg button { transition: background-color .15s, color .15s; } }
 .about .credit { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink, inherit); }
@@ -230,12 +235,30 @@ body.mode-local .xc-only { display: none !important; }
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
   <div class="picker-box">
     <header><h2 id="pickerTitle">What are you flying?</h2><p>You can switch any time from the Local / XC toggle at the top.</p></header>
+    <div class="disclaimer" id="disclaimer" role="note" aria-labelledby="disclaimerTitle">
+      <h3 id="disclaimerTitle">Before you use AutoDispatch</h3>
+      <p>AutoDispatch is an unofficial student project for educational and planning-reference use only. It is not affiliated with or endorsed by The Ohio State University, the FAA, or any aircraft manufacturer. It is not an approved weather briefing, dispatch, or flight planning source. Weather, NOTAM, and performance data may be delayed, incomplete, or wrong. Always get an official briefing (1-800-WX-BRIEF or ForeFlight) and verify all figures against the aircraft POH. The pilot in command is solely responsible for the safety of the flight. Provided “as is,” without warranty of any kind; use at your own risk.</p>
+      <button class="btn" id="disclaimerOk" type="button">I understand</button>
+    </div>
     <div class="picker-opts">
       <button type="button" data-pick="local"><b>Local</b><span class="eg">KOSU · practice area</span><span>Data card only. Pick the airport, aircraft and weights; no route or legs.</span></button>
       <button type="button" data-pick="xc"><b>Cross-country</b><span class="eg">KOSU KZZV KOSU</span><span>Full dispatch: route, legs, OSU nav log, Jepp nav log and weather brief.</span></button>
     </div>
+    <p class="fine">Not an official briefing source. PIC is responsible for verifying all data.</p>
   </div>
 </div>
+
+<script>
+// One-time disclaimer notice on the start screen. Shown until dismissed; dismissal is remembered on this device.
+(function () {
+  var KEY = 'osu-autodispatch-disclaimer-v1', box = document.getElementById('disclaimer');
+  try { if (localStorage.getItem(KEY) === 'ok') box.hidden = true; } catch (e) { /* storage unavailable: keep showing */ }
+  document.getElementById('disclaimerOk').addEventListener('click', function () {
+    box.hidden = true;
+    try { localStorage.setItem(KEY, 'ok'); } catch (e) { /* storage unavailable */ }
+  });
+})();
+</script>
 
 <main class="app gut">
   <section class="panel inputs" aria-label="Flight inputs">
@@ -337,6 +360,7 @@ body.mode-local .xc-only { display: none !important; }
   </section>
 </main>
 <footer class="about gut">
+  <p class="pic">Not an official briefing source. PIC is responsible for verifying all data.</p>
   <p>Performance comes from the OSU C172P, 172R and 172S POH charts (short-field takeoff and landing, time/fuel/distance to climb, cruise at the chosen power). Weight and balance uses the OSU fleet sheet empty weights and the data card arms. Magnetic variation is from the World Magnetic Model; courses are measured at each leg’s midpoint. Airport, runway and frequency data come from OurAirports; check frequencies against the Chart Supplement.</p>
   <p>Weather minimums use FAA basic VFR (1,000 ft and 3 SM) until the OSU minimums table is added. Weather comes from aviationweather.gov and tfr.faa.gov; winds aloft are NOAA RRFS/GFS model winds via Open-Meteo, because NOAA retired the FB winds aloft tables with the NAM on 3 Nov 2026. Not a legal briefing. NOTAMs are not pulled. Confirm everything with ForeFlight or 1-800-WX-BRIEF.</p>
   <p class="credit">Built by <a href="https://www.linkedin.com/in/noah-alapat" target="_blank" rel="noopener">Noah Alapat</a> · Complex Endorsed Private Pilot (ASEL), The Ohio State University · Questions or fixes: <a href="mailto:alapat.2@osu.edu">alapat.2@osu.edu</a></p>
