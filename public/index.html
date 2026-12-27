@@ -180,6 +180,15 @@ th.n { color: var(--muted); font-family: var(--display); }
 .wxraw code.taf { color: var(--muted); }
 .wxraw small { color: var(--muted); font-size: 12.5px; }
 .muted { color: var(--muted); } .small { font-size: 12.5px; }
+.ntm { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.ntm h4 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ntm details { border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; background: var(--surface); }
+.ntm summary { cursor: pointer; font-size: 14px; }
+.ntm summary b { font-family: var(--mono); font-weight: 500; }
+.ntl { margin: 8px 0 2px; padding-left: 30px; display: grid; gap: 4px; max-height: 340px; overflow: auto; }
+.ntl li { font-family: var(--mono); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ntl li.p0, .ntl li.p1 { color: var(--stop); } .ntl li.p6 { color: var(--muted); }
+.ntl .nn { color: var(--muted); margin-right: 4px; }
 .fallback { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: var(--warn-bg); }
 .fallback h3 { margin: 0 0 4px; font-family: var(--display); font-size: 18px; }
 .fallback p { margin: 0 0 10px; font-size: 14px; }
@@ -362,7 +371,7 @@ body.mode-local .xc-only { display: none !important; }
 <footer class="about gut">
   <p class="pic">Not an official briefing source. PIC is responsible for verifying all data.</p>
   <p>Performance comes from the OSU C172P, 172R and 172S POH charts (short-field takeoff and landing, time/fuel/distance to climb, cruise at the chosen power). Weight and balance uses the OSU fleet sheet empty weights and the data card arms. Magnetic variation is from the World Magnetic Model; courses are measured at each leg’s midpoint. Airport, runway and frequency data come from OurAirports; check frequencies against the Chart Supplement.</p>
-  <p>Weather minimums use FAA basic VFR (1,000 ft and 3 SM) until the OSU minimums table is added. Weather comes from aviationweather.gov and tfr.faa.gov; winds aloft are NOAA RRFS/GFS model winds via Open-Meteo, because NOAA retired the FB winds aloft tables with the NAM on 3 Nov 2026. Not a legal briefing. NOTAMs are not pulled. Confirm everything with ForeFlight or 1-800-WX-BRIEF.</p>
+  <p>Weather minimums use FAA basic VFR (1,000 ft and 3 SM) until the OSU minimums table is added. Weather comes from aviationweather.gov and tfr.faa.gov, and NOTAMs from FAA NOTAM Search (an unofficial FAA endpoint that may change or stop answering); winds aloft are NOAA RRFS/GFS model winds via Open-Meteo, because NOAA retired the FB winds aloft tables with the NAM on 3 Nov 2026. Not a legal briefing, and the NOTAM list may be incomplete. Confirm everything with ForeFlight or 1-800-WX-BRIEF.</p>
   <p class="credit">Built by <a href="https://www.linkedin.com/in/noah-alapat" target="_blank" rel="noopener">Noah Alapat</a> · Complex Endorsed Private Pilot (ASEL), The Ohio State University · Questions or fixes: <a href="mailto:alapat.2@osu.edu">alapat.2@osu.edu</a></p>
 </footer>
 
@@ -1204,7 +1213,18 @@ if (typeof module !== 'undefined') module.exports = AD;
   // Hosted build: Open-Meteo allows direct reads; aviationweather.gov and tfr.faa.gov send no CORS
   // headers, so those go through the relay set in config.js (source in relay/worker.js).
   AD.web = function (relay) {
-    return { get: async function (url, ok) {
+    return { post: async function (url, form) {
+      if (!relay) throw { code: 'no_relay', message: 'weather relay not set up' };
+      var c = new AbortController(), tm = setTimeout(function () { c.abort(); }, 20000);
+      try {
+        var r = await fetch(relay + '?u=' + encodeURIComponent(url), { method: 'POST', signal: c.signal, cache: 'no-store',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', Accept: 'application/json' }, body: form.toString() });
+        var t = await r.text();
+        if (!r.ok) throw { code: 'web', message: 'HTTP ' + r.status };
+        return t;
+      } catch (e) { if (e && e.code) throw e; throw { code: 'web', message: e && e.name === 'AbortError' ? 'timed out' : 'could not connect' }; }
+      finally { clearTimeout(tm); }
+    }, get: async function (url, ok) {
       var direct = url.indexOf('https://api.open-meteo.com/') === 0, why = 'no answer';
       if (!direct && !relay) throw { code: 'no_relay', message: 'weather relay not set up' };
       for (var k = 0; k < 2; k++) {
@@ -1252,7 +1272,66 @@ if (typeof module !== 'undefined') module.exports = AD;
         wx.errors.push(s[0] + ': ' + ((e && (e.message || e.code)) || 'failed'));
       }
     }
+    // NOTAMs need a form POST, which only the hosted site's relay can make. A failure never stops the weather.
+    wx.notams = {};
+    var ids = (q.airports || []).slice(0, 6);
+    if (b.post) {
+      for (var k = 0; k < ids.length; k++) {
+        if (onStep) onStep('NOTAMs ' + ids[k], steps.length, steps.length + 1);
+        try { wx.notams[ids[k]] = await AD.notamsFor(b, ids[k]); }
+        catch (e) { wx.notams[ids[k]] = { list: [], total: 0, err: (e && (e.message || e.code)) || 'failed' }; wx.errors.push('NOTAMs ' + ids[k] + ': ' + wx.notams[ids[k]].err); }
+      }
+    } else wx.notams = null;
     return wx;
+  };
+  // ---------- NOTAMs: FAA NOTAM Search (notams.aim.faa.gov) through the relay ----------
+  // Ported from AutoDispatch 1.0. Sorted runway -> aerodrome -> nav/airspace -> taxiway -> other -> obstacle.
+  AD.NOTAM_URL = 'https://notams.aim.faa.gov/notamSearch/search';
+  AD.NOTAM_LINK = 'https://notams.aim.faa.gov/notamSearch/';
+  var NOTAM_PRI = [[/^RWY|RUNWAY/, 0], [/^AD\b|AERODROME|AIRPORT CLSD/, 1], [/^(NAV|SVC|COM|AIRSPACE|IAP|CHART)/, 2], [/^(TWY|APRON|RAMP)/, 3], [/^OBST/, 6]];
+  AD.notamPri = function (n) {
+    var k = String(n.kw || '').toUpperCase(), lead = String(n.txt || '').trim().toUpperCase().split(/\s+/)[0] || '', i, j, src = [lead, k];
+    // the NOTAM's own first word (e.g. NAV ILS RWY 09R...) beats a broad FAA keyword
+    for (i = 0; i < src.length; i++) if (src[i]) for (j = 0; j < NOTAM_PRI.length; j++) if (NOTAM_PRI[j][0].test(src[i])) return NOTAM_PRI[j][1];
+    var t = (k + ' ' + n.txt).toUpperCase();
+    for (j = 0; j < NOTAM_PRI.length; j++) if (NOTAM_PRI[j][0].test(t)) return NOTAM_PRI[j][1];
+    return 4;
+  };
+  AD.notamText = function (n) {
+    var t = n.traditionalMessageFrom4thWord || '';
+    if (!t && n.traditionalMessage) t = String(n.traditionalMessage).replace(/^!\S+\s+\S+\s+\S+\s+/, '');
+    if (!t) t = n.icaoMessage || '';
+    return String(t).replace(/\s+/g, ' ').trim();
+  };
+  AD.notamsFor = async function (b, id) {
+    var list = [], total = null, off = 0;
+    for (var page = 0; page < 5; page++) {
+      var form = new URLSearchParams({ searchType: '0', designatorsForLocation: id, offset: String(off), notamsOnly: 'false', radius: '10',
+        sortColumns: '5 false', sortDirection: 'true', latitudeDirection: 'N', longitudeDirection: 'W', flightPathBuffer: '4',
+        flightPathIncludeNavaids: 'true', flightPathIncludeArtcc: 'false', flightPathIncludeTfr: 'true', flightPathIncludeRegulatory: 'false', flightPathResultsType: 'All NOTAMs' });
+      var t = (await b.post(AD.NOTAM_URL, form)).trim(), j;
+      if (/^<!doctype|^<html/i.test(t)) throw { code: 'bad_data', message: 'NOTAM Search sent a web page instead of data' };
+      try { j = JSON.parse(t); } catch (e) { throw { code: 'bad_data', message: 'unreadable reply from NOTAM Search' }; }
+      if (!j || !Array.isArray(j.notamList)) throw { code: 'bad_data', message: 'unexpected reply from NOTAM Search' };
+      var got = j.notamList; total = j.totalNotamCount != null ? j.totalNotamCount : got.length;
+      got.forEach(function (n) { var txt = AD.notamText(n); if (txt) list.push({ num: n.notamNumber || '', kw: n.keyword || '', txt: txt, end: n.endDate || '', id: n.icaoId || id }); });
+      off += got.length; if (!got.length || off >= total) break;
+    }
+    var clsd = function (n) { return /\bCLSD\b/.test(String(n.txt).toUpperCase()) ? 0 : 1; };
+    list.forEach(function (n) { n.pri = AD.notamPri(n); });
+    list.sort(function (a, c) { return a.pri - c.pri || clsd(a) - clsd(c); });
+    return { list: list, total: total, at: new Date() };
+  };
+  // One short line per airport for the printed briefing.
+  AD.notamLine = function (id, wx) {
+    var n = wx && wx.notams && wx.notams[id];
+    if (!wx) return 'NOTAMs: check before flight.';
+    if (wx.source === 'paste') return 'NOTAMs: check before flight (not pulled for pasted weather).';
+    if (!n) return 'NOTAMs: not pulled here; check before flight.';
+    if (n.err) return 'NOTAMs: fetch failed (' + n.err + '); check before flight.';
+    if (!n.list.length) return 'NOTAMs: none returned by FAA NOTAM Search for ' + id + ' at ' + AD.fmtLocal(n.at || wx.fetchedAt) + ' L. Verify in your briefing.';
+    var key = n.list.filter(function (x) { return x.pri < 2; }).slice(0, 2).map(function (x) { return x.txt.length > 90 ? x.txt.slice(0, 88) + '…' : x.txt; });
+    return 'NOTAMs: ' + n.list.length + ' active (FAA NOTAM Search, ' + AD.fmtLocal(n.at || wx.fetchedAt) + ' L)' + (key.length ? '. Key: ' + key.join(' · ') : '') + '. Verify in your briefing.';
   };
   function toSec(v) { if (v == null || v === '') return null; if (typeof v === 'number') return v > 1e12 ? v / 1000 : v; var d = Date.parse(v); return isNaN(d) ? null : d / 1000; }
   function sigFromFeature(f) {
@@ -2018,7 +2097,7 @@ if (typeof module !== 'undefined') module.exports = AD;
     T(n2, 55, 70.5, 482, 96, metarText(dWx), { s: 7, a: 'l', wrap: true, top: true });
     T(n2, 40, 96.5, 482, 135, tafText(dWx), { s: 6.5, a: 'l', wrap: true, top: true });
     var hz = P.hz || { sigmets: [], airmets: [], pireps: [] };
-    T(n2, 20, 146, 482, 212, AD.fieldNotes(P.fields[0], P).join('\n'), { s: 7, a: 'l', wrap: true, top: true });
+    T(n2, 20, 146, 482, 212, AD.fieldNotes(P.fields[0], P, wx).join('\n'), { s: 7, a: 'l', wrap: true, top: true });
     T(n2, 20, 241.5, 482, 283, AD.windsText(P, wx), { s: 7, a: 'l', wrap: true, top: true });
     T(n2, 20, 293.5, 482, 335, AD.forecastText(P, wx), { s: 7, a: 'l', wrap: true, top: true });
     var enr = [];
@@ -2030,7 +2109,7 @@ if (typeof module !== 'undefined') module.exports = AD;
     T(n2, 79, 412, 180, 423.5, dest.id, { s: 9, a: 'l', b: true });
     T(n2, 55, 426.5, 482, 452, metarText(aWx), { s: 7, a: 'l', wrap: true, top: true });
     T(n2, 40, 452.5, 482, 491, tafText(aWx), { s: 6.5, a: 'l', wrap: true, top: true });
-    T(n2, 20, 501.5, 482, 562, AD.fieldNotes(FL, P).join('\n'), { s: 7, a: 'l', wrap: true, top: true });
+    T(n2, 20, 501.5, 482, 562, AD.fieldNotes(FL, P, wx).join('\n'), { s: 7, a: 'l', wrap: true, top: true });
     var mins = AD.MINS;
     var below = P.below || [];
     var ans = [
@@ -2159,13 +2238,13 @@ if (typeof module !== 'undefined') module.exports = AD;
     if (!out.length) out.push('None along the route at ' + AD.fmtLocal(wx.fetchedAt) + ' L (no SIGMETs, AIRMETs, gusts or stations below minimums).');
     return out;
   };
-  AD.fieldNotes = function (f, P) {
+  AD.fieldNotes = function (f, P, wx) {
     var o = [];
     if (!f) return o;
     if (f.wx && f.wx.src === 'TAF') o.push('At ' + AD.fmtLocal(f.t) + ' L (TAF ' + (f.wx.tafId || '') + '): ' + AD.wxLine(f.wx));
     if (f.rw) o.push('Rwy ' + f.rw.id + ' (' + Math.round(f.rw.len).toLocaleString() + "'): headwind " + Math.round(f.rw.hw) + ' kt, crosswind ' + Math.round(f.xwG) + ' kt · PA ' + Math.round(f.pa).toLocaleString() + "', DA " + Math.round(f.da).toLocaleString() + "'");
     o.push('TO ' + (f.to.gr || '?') + "' roll / " + (f.to.t50 || '?') + "' over 50 ft · LDG " + (f.ld.gr || '?') + "' / " + (f.ld.t50 || '?') + "'");
-    o.push('NOTAMs: check before flight (not pulled here).');
+    o.push(wx !== undefined ? AD.notamLine(f.ap.id, wx) : 'NOTAMs: check before flight (not pulled here).');
     return o;
   };
   AD.windsText = function (P, wx) {
@@ -2567,7 +2646,8 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
     var etd = fromNyInput(S.etd) || new Date(), eta = P.eta || new Date(etd.getTime() + 2 * 3600e3);
     var span = Math.max(lat1 - lat0, (lon1 - lon0) * 0.77) * 60;
     var t0 = new Date(Math.min(etd.getTime(), Date.now()) - 3600e3), t1 = new Date(Math.max(eta.getTime(), Date.now()) + 3 * 3600e3);
-    return { bbox: [lat0, lon0, lat1, lon1], etd: etd, center: P.pts[0].id, radius: Math.round(Math.max(60, span * 0.7 + 30)),
+    var aps = []; P.pts.forEach(function (p) { if (p.kind === 'apt' && aps.indexOf(p.id) < 0) aps.push(p.id); });
+    return { bbox: [lat0, lon0, lat1, lon1], etd: etd, center: P.pts[0].id, airports: aps, radius: Math.round(Math.max(60, span * 0.7 + 30)),
       windsURL: AD.modelWindsURL(AD.windPoints(P.pts), t0, t1) };
   }
   function wxCovers() {
@@ -2615,7 +2695,24 @@ AD.NAVDB_RAW={"ap":[{"id":"00N","n":"Bucks","la":39.473,"lo":-75.1843,"e":105,"c
         (w && w.metar ? '<code>' + esc(w.metar.raw.replace(/\s*RMK.*$/, '')) + '</code>' + (w.metarDist > 2 ? '<small>nearest report, ' + Math.round(w.metarDist) + ' NM</small>' : '') : '<small>No METAR within 25 NM</small>') +
         (w && w.taf ? '<code class="taf">' + esc(w.taf.raw.replace(/^TAF\s+/, '')) + '</code>' : '') +
         (w && w.src === 'TAF' ? '<small>Planned with the TAF at ' + AD.fmtLocal(f.t) + ' L: ' + esc(AD.wxLine(w)) + '</small>' : '') + '</div></div>';
-    }).join('') + (WX.fb ? '<p class="muted small">Winds aloft: ' + esc(AD.windSrcText(WX.fb)) + '. ' + (WX.errors && WX.errors.length ? 'Missing: ' + esc(WX.errors.join('; ')) : '') + '</p>' : '<p class="muted small">Winds aloft not loaded; calm wind and standard temperature assumed.</p>');
+    }).join('') + notamHTML() + (WX.fb ? '<p class="muted small">Winds aloft: ' + esc(AD.windSrcText(WX.fb)) + '. ' + (WX.errors && WX.errors.length ? 'Missing: ' + esc(WX.errors.join('; ')) : '') + '</p>' : '<p class="muted small">Winds aloft not loaded; calm wind and standard temperature assumed.</p>');
+  }
+
+  function notamHTML() {
+    var link = '<a href="' + AD.NOTAM_LINK + '" target="_blank" rel="noopener">FAA NOTAM Search</a>';
+    if (WX.source === 'paste') return '<div class="ntm"><h4>NOTAMs</h4><p class="muted small">Not pulled with pasted weather. Check them on ' + link + ' or in your briefing.</p></div>';
+    var NT = WX.notams, ids = NT ? Object.keys(NT) : [];
+    if (!ids.length) return '<div class="ntm"><h4>NOTAMs</h4><p class="muted small">NOTAMs aren’t pulled in this view. Check them on ' + link + ' or in your briefing.</p></div>';
+    var anyErr = false;
+    var rows = ids.map(function (id, i) {
+      var n = NT[id];
+      if (n.err) { anyErr = true; return '<p class="muted small">' + esc(id) + ': NOTAMs didn’t load (' + esc(n.err) + ').</p>'; }
+      var obst = n.list.filter(function (x) { return x.pri === 6; }).length;
+      return '<details' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(id) + '</b> · ' + n.list.length + ' active' + (obst ? ' (' + obst + ' obstacle)' : '') + '</summary>' +
+        (n.list.length ? '<ol class="ntl">' + n.list.map(function (x) { return '<li class="p' + x.pri + '"><span class="nn">' + esc(x.num) + '</span> ' + esc(x.txt) + '</li>'; }).join('') + '</ol>' : '<p class="muted small">No NOTAMs returned.</p>') + '</details>';
+    }).join('');
+    return '<div class="ntm"><h4>NOTAMs · FAA NOTAM Search, ' + AD.fmtLocal(WX.fetchedAt) + ' L</h4>' + rows +
+      '<p class="muted small">' + (anyErr ? 'Check the missing airports on ' + link + '. ' : '') + 'Runway and aerodrome NOTAMs are listed first, obstacles last. This list can be incomplete; confirm in your official briefing.</p></div>';
   }
 
   // ---------- PDF ----------

@@ -4,9 +4,11 @@ Fills the OSU C172 data card, OSU nav log, weather brief and Jeppesen VFR nav lo
 
 - `public/` — the site (single page + blank forms), hosted free on GitHub Pages
 - `public/config.js` — address of the weather relay
-- `relay/` — small Cloudflare Worker (free plan) that relays aviationweather.gov and tfr.faa.gov
+- `relay/` — small Cloudflare Worker (free plan) that relays aviationweather.gov, tfr.faa.gov and FAA NOTAM Search
 
-**Why a relay:** those two servers don't send CORS headers, so a page on another site can't read them. GitHub Pages only serves static files, so it can't do it either. Winds aloft come straight from Open-Meteo and need no relay.
+**Why a relay:** those servers don't send CORS headers, so a page on another site can't read them. GitHub Pages only serves static files, so it can't do it either. Winds aloft come straight from Open-Meteo and need no relay.
+
+NOTAMs come from FAA NOTAM Search (notams.aim.faa.gov), a legacy, unofficial endpoint the FAA could change or retire as it moves to the NOTAM Management Service. If it stops answering, the Weather panel says so and links to the FAA site; weather still loads. The long-term fix is the official NMS-API, which needs FAA-approved credentials kept as a Worker secret.
 
 Winds aloft are NOAA RRFS/GFS model winds via Open-Meteo (CC BY 4.0, free for non-commercial use). The NWS FB winds/temps text product was retired with the NAM on 3 Nov 2026 (SCN 26-47).
 
